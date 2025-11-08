@@ -137,6 +137,25 @@ struct GridView: View {
     private func startKeyMonitor() {
         stopKeyMonitor()
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            // Number keys (1-9) for quick copy - always available
+            if let chars = event.characters, chars.count == 1, let number = Int(chars), (1...9).contains(number) {
+                let index = number - 1
+                if index < items.count {
+                    let item = items[index]
+                    onCopy(item)
+                    focusedId = item.id
+                }
+                return nil
+            }
+            
+            // 'P' or 'p' for pin toggle - always available
+            if let chars = event.characters, chars.lowercased() == "p" {
+                if let focused = focusedId, let item = items.first(where: { $0.id == focused }) {
+                    onTogglePin(item)
+                }
+                return nil
+            }
+            
             guard let focused = focusedId else { return event }
             switch event.keyCode {
             case 36: // Return
@@ -229,17 +248,40 @@ private struct GridTile: View {
             onPin: onPin,
             onDelete: onDelete
         )
-        .onTapGesture { onActivate() }
+        .onTapGesture {
+            // If user is holding modifier keys, treat as selection toggle/activation; otherwise perform copy to match list behavior
+            let flags = NSEvent.modifierFlags
+            if flags.contains(.command) || flags.contains(.shift) {
+                onActivate()
+            } else {
+                onCopy()
+            }
+        }
         .onTapGesture(count: 2) { onQuickLook() }
-        .onHover { hovering in if hovering { /* hover handled in ClipboardTileView focus state via parent */ } }
+        .onHover { _ in /* hover handled inside tile view */ }
     }
 }
 
 // MARK: - Quick Look sheet fallback
 struct QuickLookSheet: View {
     let item: ClipboardItem
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        VStack {
+        VStack(spacing: 12) {
+            // Top bar with a close button so the user can dismiss the modal.
+            HStack {
+                Spacer()
+                Button(action: { dismiss() }) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 13, weight: .semibold))
+                        .frame(width: 30, height: 30)
+                }
+                .buttonStyle(.plain)
+                .help("Close")
+                .accessibilityLabel("Close preview")
+            }
+
             if item.type == .image, let url = ClipboardStorage.shared.imageURL(for: item), let nsImage = NSImage(contentsOf: url) {
                 Image(nsImage: nsImage)
                     .resizable()
@@ -252,6 +294,8 @@ struct QuickLookSheet: View {
                 }
                 .frame(minWidth: 400, minHeight: 300)
             }
+
+            Spacer()
         }
         .padding()
     }

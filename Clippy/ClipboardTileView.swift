@@ -7,6 +7,7 @@ import AppKit
 /// - Center: image preview or 2-line text preview with proper alignment
 /// - Single tap anywhere copies immediately with instant haptic feedback
 struct ClipboardTileView: View {
+    @ObservedObject var preferences = Preferences.shared
     let item: ClipboardItem
     let isSelected: Bool
     let isFocused: Bool
@@ -19,8 +20,9 @@ struct ClipboardTileView: View {
     @State private var thumbnail: NSImage? = nil
     @State private var menuHovering: Bool = false
 
-    // MARK: - Fixed tile height for consistent grid layout (180pt for compact layout)
-    private let tileHeight: CGFloat = 180
+    private var tileHeight: CGFloat {
+        preferences.gridDensity.height
+    }
 
     private let relativeFormatter: RelativeDateTimeFormatter = {
         let f = RelativeDateTimeFormatter()
@@ -32,20 +34,6 @@ struct ClipboardTileView: View {
         let interactive = hovering || isFocused || isSelected
 
         ZStack {
-            // Background card: use system control background for macOS consistency
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor))
-                .shadow(
-                    color: Color.black.opacity(interactive ? 0.06 : 0.03),
-                    radius: interactive ? 8 : 2,
-                    x: 0,
-                    y: interactive ? 4 : 1
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(isSelected ? Color.accentColor : Color.clear, lineWidth: isSelected ? 2 : 0)
-                )
-
             VStack(alignment: .leading, spacing: 6) {
                 // Top row: timestamp (left) + subtle 3-dot menu (right)
                 HStack(spacing: 6) {
@@ -55,7 +43,7 @@ struct ClipboardTileView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                     // Subtle menu button: low-contrast, keyboard-accessible
-                    SubtleMenuButton(
+                    ActionMenu(
                         item: item,
                         onCopy: onCopy,
                         onTogglePin: onPin,
@@ -78,11 +66,9 @@ struct ClipboardTileView: View {
                 .padding(.horizontal, 10)
                 .layoutPriority(1)
 
-                // Bottom padding ensures no overlap
-                Spacer()
-                    .frame(height: 4)
+                // Remove Spacer to align content to top
             }
-            .frame(height: tileHeight)
+            .frame(height: tileHeight, alignment: .top) // Explicitly align to top
 
             // Pin icon (top-left corner)
             if item.pinned {
@@ -105,30 +91,27 @@ struct ClipboardTileView: View {
             if isSelected {
                 selectionBadge
             }
-        }
+    }
         .frame(height: tileHeight)
-        .cornerRadius(12)
-        .contentShape(RoundedRectangle(cornerRadius: 12))
-        .offset(y: interactive ? -6 : 0)
-        .animation(.spring(response: 0.25, dampingFraction: 0.78), value: hovering || isFocused)
+        .cardStyle(isSelected: isSelected, interactive: interactive)
+        .contentShape(RoundedRectangle(cornerRadius: UITheme.cornerRadius))
         // Single tap: copy immediately + instant haptic
         .onTapGesture {
             triggerHaptic()
             onCopy()
         }
-        // Right-click context menu
+        // Right-click / two-finger tap context menu — use the same
+        // shared ActionMenuContent so it matches the three-dot Menu.
         .contextMenu {
-            Button("Copy", action: onCopy)
-            Button(item.pinned ? "Unpin" : "Pin", action: onPin)
-            Divider()
-            Button("Delete", role: .destructive, action: onDelete)
+            ActionMenuContent(item: item, onCopy: onCopy, onTogglePin: onPin, onDelete: onDelete, usesMenuRole: false)
         }
         .onHover { over in
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.78)) {
+            withAnimation(.easeInOut(duration: 0.15)) {
                 hovering = over
             }
             if over { loadThumbnail() }
         }
+        .focusable(true)
         .onAppear { loadThumbnail() }
         .accessibilityLabel(accessibilityLabel)
     }
@@ -182,7 +165,7 @@ struct ClipboardTileView: View {
             Text(textPreview())
                 .font(.system(size: 13, weight: .regular))
                 .foregroundColor(.primary)
-                .lineLimit(3)
+                .lineLimit(5)
                 .truncationMode(.tail)
                 .lineSpacing(1.2)
         }
@@ -240,63 +223,25 @@ struct ClipboardTileView: View {
     }
 }
 
-// MARK: - Subtle Menu Button
-/// A low-contrast, keyboard-accessible 3-dot menu button.
-/// - Style: 20×20 button with ellipsis icon
-/// - Background: `Color.primary.opacity(0.06)`, increases to 0.09 on hover
-/// - No fixed frame constraint to prevent layout shift
-/// - Accessible: Tab focuses menu first, then card content
-struct SubtleMenuButton: View {
-    let item: ClipboardItem
-    var onCopy: () -> Void
-    var onTogglePin: () -> Void
-    var onDelete: () -> Void
+#Preview("Grid Tile Previews") {
+    VStack(spacing: 16) {
+        ClipboardTileView(
+            item: ClipboardItem.sampleImage(),
+            isSelected: false,
+            isFocused: false,
+            keyboardHint: "⌘ 1",
+            onCopy: {}, onPin: {}, onDelete: {}
+        )
 
-    @State private var hovering: Bool = false
-    @State private var showDeleteConfirmation = false
-
-    var body: some View {
-        Menu {
-            Button(action: onCopy) {
-                Label("Copy", systemImage: "doc.on.doc.fill")
-            }
-
-            Button(action: onTogglePin) {
-                Label(item.pinned ? "Unpin" : "Pin", systemImage: item.pinned ? "pin.fill" : "pin")
-            }
-
-            Divider()
-
-            Button(action: {
-                showDeleteConfirmation = true
-            }) {
-                Label("Delete", systemImage: "trash.fill")
-            }
-            .foregroundColor(.red)
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(.secondary)
-                .frame(width: 20, height: 20)
-                .background(Color.primary.opacity(hovering ? 0.09 : 0.06))
-                .cornerRadius(6)
-        }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
-        .onHover { over in
-            withAnimation(.easeInOut(duration: 0.15)) {
-                hovering = over
-            }
-        }
-        .accessibilityLabel("More actions")
-        .help("Actions menu")
-        .alert("Delete this clipboard item?", isPresented: $showDeleteConfirmation) {
-            Button("Delete", role: .destructive) {
-                onDelete()
-            }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            Text("This action will remove the item from your clipboard history.")
-        }
+        ClipboardTileView(
+            item: ClipboardItem.sampleText(),
+            isSelected: true,
+            isFocused: false,
+            keyboardHint: "⌘ 2",
+            onCopy: {}, onPin: {}, onDelete: {}
+        )
     }
+    .padding()
 }
+
+// Note: SubtleMenuButton was removed in favor of the unified `ActionMenu` component.

@@ -83,10 +83,18 @@ final class MenuBarController: NSObject {
     }
 
     private func configurePopover() {
-        popover.behavior = .transient
-        popover.animates = true
-        popover.contentSize = NSSize(width: 420, height: 540)
-        popover.contentViewController = NSHostingController(rootView: ContentView() as ContentView)
+    popover.behavior = .transient
+    popover.animates = true
+    // Use a narrower popover width to match requested smaller window size
+    popover.contentSize = NSSize(width: 350, height: 700)
+        popover.contentViewController = NSHostingController(rootView: 
+            ZStack {
+                ContentView()
+                
+                // Toast notifications overlay
+                ToastContainer()
+            }
+        )
 
         // Swap the popover for a persistent NSWindow if you later decide to keep
         // the interface always visible instead of appearing on demand.

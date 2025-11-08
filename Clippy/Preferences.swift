@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 import Carbon
 import Combine
 
@@ -15,6 +16,10 @@ class Preferences: ObservableObject {
         static let autoPaste = "autoPaste"
         static let maxItems = "maxItems"
         static let startAtLogin = "startAtLogin"
+        static let autoDismiss = "autoDismiss"
+        static let gridDensity = "gridDensity"
+        static let storagePolicy = "storagePolicy"
+        static let preferredView = "preferredView"
     }
     
     // MARK: - Hotkey
@@ -59,6 +64,22 @@ class Preferences: ObservableObject {
     
     @Published var startAtLogin: Bool
     
+    // MARK: - Auto Dismiss
+    
+    @Published var autoDismiss: Bool
+    
+    // MARK: - Grid Density
+    
+    @Published var gridDensity: GridDensity
+
+    // MARK: - Storage Policy
+
+    @Published var storagePolicy: StoragePolicy
+
+    // MARK: - Preferred View
+
+    @Published var preferredView: ViewMode
+
     // MARK: - Initialization
     
     private init() {
@@ -76,12 +97,28 @@ class Preferences: ObservableObject {
         
         let loadedStartAtLogin = defaults.bool(forKey: Keys.startAtLogin)
         
+        let loadedAutoDismiss = defaults.bool(forKey: Keys.autoDismiss)
+        
+        let loadedGridDensity = defaults.string(forKey: Keys.gridDensity) ?? GridDensity.normal.rawValue
+        let finalGridDensity = GridDensity(rawValue: loadedGridDensity) ?? .normal
+        
+        let loadedStoragePolicy = defaults.string(forKey: Keys.storagePolicy) ?? StoragePolicy.keepAll.rawValue
+        let finalStoragePolicy = StoragePolicy(rawValue: loadedStoragePolicy) ?? .keepAll
+
+    // Default to Grid view for new installs
+    let loadedPreferredView = defaults.string(forKey: Keys.preferredView) ?? ViewMode.grid.rawValue
+    let finalPreferredView = ViewMode(rawValue: loadedPreferredView) ?? .grid
+
         // Now assign to properties
         self.hotkeyKeyCode = finalHotkeyKeyCode
         self.hotkeyModifiers = finalHotkeyModifiers
         self.autoPaste = loadedAutoPaste
         self.maxItems = finalMaxItems
         self.startAtLogin = loadedStartAtLogin
+        self.autoDismiss = loadedAutoDismiss
+        self.gridDensity = finalGridDensity
+        self.storagePolicy = finalStoragePolicy
+        self.preferredView = finalPreferredView
         
         // Set default for maxItems if it was 0
         if loadedMaxItems == 0 {
@@ -128,9 +165,32 @@ class Preferences: ObservableObject {
                 self?.updateLoginItemStatus()
             }
             .store(in: &cancellables)
+        
+        $autoDismiss
+            .sink { [weak self] in self?.defaults.set($0, forKey: Keys.autoDismiss) }
+            .store(in: &cancellables)
+            
+        $gridDensity
+            .dropFirst()
+            .sink { [weak self] in self?.defaults.set($0.rawValue, forKey: Keys.gridDensity) }
+            .store(in: &cancellables)
+
+        $storagePolicy
+            .dropFirst()
+            .sink { [weak self] in self?.defaults.set($0.rawValue, forKey: Keys.storagePolicy) }
+            .store(in: &cancellables)
+
+        $preferredView
+            .dropFirst()
+            .sink { [weak self] in self?.defaults.set($0.rawValue, forKey: Keys.preferredView) }
+            .store(in: &cancellables)
     }
     
-    // MARK: - Helpers
+    private func updateLoginItemStatus() {
+        // Implementation for updating login item status
+    }
+
+    // MARK: - Key Code to String Conversion
     
     private func keyCodeToString(_ keyCode: UInt32) -> String? {
         switch Int(keyCode) {
@@ -174,24 +234,77 @@ class Preferences: ObservableObject {
         case kVK_Return: return "⏎"
         case kVK_Tab: return "⇥"
         case kVK_Delete: return "⌫"
-        case kVK_Escape: return "⎋"
-        case kVK_LeftArrow: return "←"
-        case kVK_RightArrow: return "→"
-        case kVK_UpArrow: return "↑"
-        case kVK_DownArrow: return "↓"
-        default: return nil
+        case kVK_Escape: return "Esc"
+        default:
+            return nil
         }
     }
+}
+
+// MARK: - Grid Density Enum
+enum GridDensity: String, CaseIterable, Identifiable {
+    case compact
+    case normal
+    case spacious
     
-    private func updateLoginItemStatus() {
-        if #available(macOS 13.0, *) {
-            // Use SMAppService for macOS 13+
-            // Note: This requires proper entitlements and setup
-            // For now, we'll just save the preference
-            // Implementation would require SMAppService configuration
-        } else {
-            // For older macOS versions, use LSSharedFileList
-            // This is a simplified placeholder
+    var id: String { self.rawValue }
+    
+    var description: String {
+        switch self {
+        case .compact: return "Compact"
+        case .normal: return "Normal"
+        case .spacious: return "Spacious"
+        }
+    }
+
+    // Tile height used throughout the UI for grid tiles.
+    // Values chosen to provide sensible spacing for each density.
+    var height: CGFloat {
+        switch self {
+        case .compact: return 140
+        case .normal: return 160
+        case .spacious: return 190
+        }
+    }
+}
+
+enum StoragePolicy: String, CaseIterable, Identifiable {
+    case keepAll = "keepAll"
+    case threeDays = "threeDays"
+    case oneWeek = "oneWeek"
+    case oneMonth = "oneMonth"
+
+    var id: String { self.rawValue }
+
+    var description: String {
+        switch self {
+        case .keepAll: return "Keep All"
+        case .threeDays: return "3 Days"
+        case .oneWeek: return "1 Week"
+        case .oneMonth: return "1 Month"
+        }
+    }
+
+    var timeInterval: TimeInterval? {
+        switch self {
+        case .keepAll: return nil
+        case .threeDays: return 3 * 24 * 60 * 60
+        case .oneWeek: return 7 * 24 * 60 * 60
+        case .oneMonth: return 30 * 24 * 60 * 60
+        }
+    }
+}
+
+enum ViewMode: String, CaseIterable, Identifiable {
+    case list
+    case grid
+    
+    var id: String { self.rawValue }
+    
+    var description: String {
+        switch self {
+        case .list: return "List"
+        case .grid: return "Grid"
         }
     }
 }

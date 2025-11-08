@@ -8,6 +8,8 @@ final class ClipboardStorage {
     private let queue = DispatchQueue(label: "com.myclipboardapp.storage", qos: .utility)
 
     private var storedItems: [ClipboardItem] = []
+    private var recentlyDeleted: [ClipboardItem] = []
+    private var undoTimer: Timer?
 
     private init() {
         load()
@@ -63,20 +65,34 @@ final class ClipboardStorage {
         }
     }
 
+    func undoLastDelete() {
+        queue.async { [weak self] in
+            guard let self, let itemToRestore = self.recentlyDeleted.popLast() else { return }
+
+            self.storedItems.append(itemToRestore)
+            self.storedItems.sort(by: Self.sortPredicate)
+            self.saveItemsToDisk()
+            self.notifyChange()
+
+            if self.recentlyDeleted.isEmpty {
+                self.undoTimer?.invalidate()
+                self.undoTimer = nil
+            }
+        }
+    }
+
     func delete(_ item: ClipboardItem) {
         queue.async { [weak self] in
             guard let self else { return }
 
-            self.storedItems.removeAll { $0.id == item.id }
-            self.storedItems.sort { lhs, rhs in
-                if lhs.pinned != rhs.pinned {
-                    return lhs.pinned && !rhs.pinned
-                }
-                return lhs.date > rhs.date
-            }
-            self.deleteImageIfNeeded(for: item)
+            guard let index = self.storedItems.firstIndex(where: { $0.id == item.id }) else { return }
+
+            let deletedItem = self.storedItems.remove(at: index)
+            self.recentlyDeleted.append(deletedItem)
+
             self.saveItemsToDisk()
             self.notifyChange()
+            self.schedulePermanentDeletion()
         }
     }
 
@@ -126,7 +142,20 @@ final class ClipboardStorage {
             let before = self.storedItems
             var retained: [ClipboardItem] = []
 
+            let policy = Preferences.shared.storagePolicy
+            let cutoffDate: Date?
+            if let timeInterval = policy.timeInterval {
+                cutoffDate = Date().addingTimeInterval(-timeInterval)
+            } else {
+                cutoffDate = nil
+            }
+
             for item in before {
+                if let cutoff = cutoffDate, item.date < cutoff && !item.pinned {
+                    self.deleteImageIfNeeded(for: item)
+                    continue
+                }
+
                 switch item.type {
                 case .text:
                     if let txt = item.text?.trimmingCharacters(in: .whitespacesAndNewlines), !txt.isEmpty {
@@ -170,9 +199,35 @@ final class ClipboardStorage {
         }
     }
 
+    func getDiskUsage() -> String {
+        queue.sync {
+            let itemsURL = self.itemsURL()
+            let imagesDir = self.imagesDirectory()
+            var totalSize: Int64 = 0
+
+            if let itemsURL = itemsURL, let attributes = try? FileManager.default.attributesOfItem(atPath: itemsURL.path) {
+                totalSize += (attributes[.size] as? NSNumber)?.int64Value ?? 0
+            }
+
+            if let imagesDir = imagesDir, let enumerator = FileManager.default.enumerator(at: imagesDir, includingPropertiesForKeys: [.fileSizeKey]) {
+                for case let url as URL in enumerator {
+                    if let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) {
+                        totalSize += (attributes[.size] as? NSNumber)?.int64Value ?? 0
+                    }
+                }
+            }
+
+            let formatter = ByteCountFormatter()
+            formatter.allowedUnits = [.useKB, .useMB, .useGB]
+            formatter.countStyle = .file
+            return formatter.string(fromByteCount: totalSize)
+        }
+    }
+
     // MARK: - Sorting
 
-    private static func sortPredicate(_ lhs: ClipboardItem, _ rhs: ClipboardItem) -> Bool {
+    // Predicate is pure and doesn't touch actor-isolated state; mark nonisolated
+    nonisolated private static func sortPredicate(_ lhs: ClipboardItem, _ rhs: ClipboardItem) -> Bool {
         if lhs.pinned != rhs.pinned {
             return lhs.pinned && !rhs.pinned
         }
@@ -339,6 +394,26 @@ final class ClipboardStorage {
     private func notifyChange() {
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: Self.didUpdateNotification, object: nil)
+        }
+    }
+
+    private func schedulePermanentDeletion() {
+        undoTimer?.invalidate()
+        DispatchQueue.main.async {
+            self.undoTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: false) { [weak self] _ in
+                self?.permanentlyDeleteItems()
+            }
+        }
+    }
+
+    private func permanentlyDeleteItems() {
+        queue.async { [weak self] in
+            guard let self else { return }
+            let itemsToDelete = self.recentlyDeleted
+            self.recentlyDeleted.removeAll()
+            for item in itemsToDelete {
+                self.deleteImageIfNeeded(for: item)
+            }
         }
     }
 }

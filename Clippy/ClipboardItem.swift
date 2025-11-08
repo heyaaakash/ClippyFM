@@ -64,3 +64,27 @@ extension ClipboardItem {
         return metadata.isEmpty ? nil : metadata
     }
 }
+
+// MARK: - Sample items for previews
+extension ClipboardItem {
+    static func sampleText() -> ClipboardItem {
+        ClipboardItem(
+            type: .text,
+            text: "This is a sample clipboard text snippet used for previews and testing.",
+            displayName: "Sample Text",
+            date: Date(),
+            pinned: false
+        )
+    }
+
+    static func sampleImage() -> ClipboardItem {
+        ClipboardItem(
+            type: .image,
+            text: nil,
+            imageFilename: nil,
+            displayName: "Sample Image",
+            date: Date(),
+            pinned: true
+        )
+    }
+}

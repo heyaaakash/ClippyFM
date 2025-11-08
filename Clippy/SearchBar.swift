@@ -10,9 +10,11 @@ import SwiftUI
 struct SearchBar: View {
     @Binding var text: String
     @FocusState private var isFocused: Bool
+    var resultCount: Int = 0
+    var showResultCount: Bool = false
 
     var body: some View {
-        HStack {
+        HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
 
@@ -20,6 +22,15 @@ struct SearchBar: View {
                 .textFieldStyle(.plain)
                 .focused($isFocused)
 
+            // Show result count if searching
+            if showResultCount && !text.isEmpty {
+                Text("\(resultCount)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .transition(.opacity)
+            }
+
+            // Clear button
             if !text.isEmpty {
                 Button {
                     text = ""
@@ -28,6 +39,8 @@ struct SearchBar: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
+                .keyboardShortcut(.cancelAction)
+                .help("Clear search (Esc)")
             }
         }
         .padding(.horizontal, 10)

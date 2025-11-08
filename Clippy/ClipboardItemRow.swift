@@ -24,20 +24,6 @@ public struct ClipboardItemRow: View {
     public var body: some View {
         let interactive = isHovered || isSelected
         ZStack {
-            // Unified background and shadow, consistent with GridView
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor))
-                .shadow(
-                    color: Color.black.opacity(interactive ? 0.06 : 0.03),
-                    radius: interactive ? 8 : 2,
-                    x: 0,
-                    y: interactive ? 4 : 1
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(isSelected ? Color.accentColor : Color.clear, lineWidth: isSelected ? 2 : 0)
-                )
-
             HStack(spacing: 12) {
                 // Left thumbnail
                 ThumbnailView(item: item)
@@ -60,13 +46,16 @@ public struct ClipboardItemRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .layoutPriority(1)
 
-                // Use the same subtle menu button from GridView
-                SubtleMenuButton(
+                Spacer(minLength: 0)
+
+                // Three-dot menu aligned to trailing edge
+                ActionMenu(
                     item: item,
                     onCopy: onCopy,
                     onTogglePin: onTogglePin,
                     onDelete: onDelete
                 )
+                .frame(width: 24, height: 24)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -76,15 +65,12 @@ public struct ClipboardItemRow: View {
             .onTapGesture(count: 1) {
                 onCopy()
             }
-            // Right-click context menu
+            // Right-click / two-finger tap context menu — reuse shared menu
             .contextMenu {
-                Button("Copy", action: onCopy)
-                Button(item.pinned ? "Unpin" : "Pin", action: onTogglePin)
-                Divider()
-                Button("Delete", role: .destructive, action: onDelete)
+                ActionMenuContent(item: item, onCopy: onCopy, onTogglePin: onTogglePin, onDelete: onDelete, usesMenuRole: false)
             }
             .onHover { hovering in
-                withAnimation(.spring(response: 0.25, dampingFraction: 0.78)) {
+                withAnimation(.easeInOut(duration: 0.15)) {
                     isHovered = hovering
                 }
             }
@@ -107,9 +93,9 @@ public struct ClipboardItemRow: View {
                     Spacer()
                 }
             }
-        }
-        .offset(y: interactive ? -4 : 0)
-        .animation(.spring(response: 0.25, dampingFraction: 0.78), value: isHovered || isSelected)
+    }
+    .cardStyle(isSelected: isSelected, interactive: interactive)
+    .focusable(true)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel(for: item))
     }

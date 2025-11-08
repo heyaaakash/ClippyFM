@@ -73,6 +73,58 @@ struct PreferencesView: View {
                                         .frame(height: 34)
                                 }
                             }
+
+                            PreferenceCard {
+                                PreferenceRow(icon: "checkmark.circle.fill", title: "Auto-dismiss after copy", subtitle: "Close window automatically after copying an item") {
+                                    Toggle("", isOn: $preferences.autoDismiss)
+                                        .toggleStyle(.switch)
+                                        .labelsHidden()
+                                        .frame(height: 34)
+                                }
+                            }
+                            
+                            PreferenceCard {
+                                PreferenceRow(icon: "square.grid.2x2", title: "Grid View Density", subtitle: "Adjust how compact the grid view is") {
+                                    Picker("Grid Density", selection: $preferences.gridDensity) {
+                                        ForEach(GridDensity.allCases) { density in
+                                            Text(density.description).tag(density)
+                                        }
+                                    }
+                                    .pickerStyle(.segmented)
+                                    .controlSize(.regular)
+                                    .frame(height: 34)
+                                    .onChange(of: preferences.gridDensity) { _old, _new in
+                                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { }
+                                    }
+                                }
+                            }
+
+                            PreferenceCard {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    HStack {
+                                        Image(systemName: "archivebox.fill")
+                                            .font(.system(size: 14, weight: .semibold))
+                                            .foregroundColor(.secondary)
+                                        Text("Storage")
+                                            .font(.headline)
+                                    }
+
+                                    storageStatsView
+
+                                    Divider()
+
+                                    PreferenceRow(icon: "calendar.badge.minus", title: "Auto-delete old items", subtitle: "Keep history clean by removing items older than a set period") {
+                                        Picker("Delete after", selection: $preferences.storagePolicy) {
+                                            ForEach(StoragePolicy.allCases) { policy in
+                                                Text(policy.description).tag(policy)
+                                            }
+                                        }
+                                        .pickerStyle(.segmented)
+                                        .controlSize(.regular)
+                                        .frame(height: 34)
+                                    }
+                                }
+                            }
                         }
                         .padding(.top, 4)
                         .padding(.bottom, 18)
@@ -123,6 +175,27 @@ struct PreferencesView: View {
             Spacer()
         }
         .padding(.vertical, 4)
+    }
+
+    private var storageStatsView: some View {
+        HStack(spacing: 16) {
+            VStack(alignment: .leading) {
+                Text("Total Items")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Text("\(ClipboardStorage.shared.items.count)")
+                    .font(.system(size: 18, weight: .bold))
+            }
+            
+            VStack(alignment: .leading) {
+                Text("Disk Usage")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Text(ClipboardStorage.shared.getDiskUsage())
+                    .font(.system(size: 18, weight: .bold))
+            }
+        }
+        .padding(.leading, 30)
     }
 
     // MARK: - Helpers
