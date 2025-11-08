@@ -5,13 +5,14 @@ final class ClipboardStorage {
     static let shared = ClipboardStorage()
     static let didUpdateNotification = Notification.Name("ClipboardStorageDidUpdate")
 
-    private static let maxItems = 15
     private let queue = DispatchQueue(label: "com.myclipboardapp.storage", qos: .utility)
 
     private var storedItems: [ClipboardItem] = []
 
     private init() {
         load()
+        // After loading from disk, perform an in-memory cleanup to drop invalid image thumbnails
+        cleanStoredItems()
     }
 
     // MARK: - Public API
@@ -45,12 +46,18 @@ final class ClipboardStorage {
 
             self.storedItems.insert(newItem, at: 0)
 
-            if self.storedItems.count > Self.maxItems {
+            let maxItems = Preferences.shared.maxItems
+            if self.storedItems.count > maxItems {
                 let removed = self.storedItems.removeLast()
                 self.deleteImageIfNeeded(for: removed)
             }
 
-            self.storedItems.sort(by: Self.sortPredicate)
+            self.storedItems.sort { lhs, rhs in
+                if lhs.pinned != rhs.pinned {
+                    return lhs.pinned && !rhs.pinned
+                }
+                return lhs.date > rhs.date
+            }
             self.saveItemsToDisk()
             self.notifyChange()
         }
@@ -61,7 +68,12 @@ final class ClipboardStorage {
             guard let self else { return }
 
             self.storedItems.removeAll { $0.id == item.id }
-            self.storedItems.sort(by: Self.sortPredicate)
+            self.storedItems.sort { lhs, rhs in
+                if lhs.pinned != rhs.pinned {
+                    return lhs.pinned && !rhs.pinned
+                }
+                return lhs.date > rhs.date
+            }
             self.deleteImageIfNeeded(for: item)
             self.saveItemsToDisk()
             self.notifyChange()
@@ -95,7 +107,64 @@ final class ClipboardStorage {
             guard let index = self.storedItems.firstIndex(where: { $0.id == itemID }) else { return }
 
             self.storedItems[index].pinned = pinned
-            self.storedItems.sort(by: Self.sortPredicate)
+            self.storedItems.sort { lhs, rhs in
+                if lhs.pinned != rhs.pinned {
+                    return lhs.pinned && !rhs.pinned
+                }
+                return lhs.date > rhs.date
+            }
+            self.saveItemsToDisk()
+            self.notifyChange()
+        }
+    }
+
+    // Public: revalidate stored items and remove invalid ones (images that are missing/invalid or small thumbnails, text with empty content)
+    func cleanStoredItems() {
+        queue.async { [weak self] in
+            guard let self else { return }
+
+            let before = self.storedItems
+            var retained: [ClipboardItem] = []
+
+            for item in before {
+                switch item.type {
+                case .text:
+                    if let txt = item.text?.trimmingCharacters(in: .whitespacesAndNewlines), !txt.isEmpty {
+                        retained.append(item)
+                    } else {
+                        // empty text -> drop
+                        self.deleteImageIfNeeded(for: item)
+                    }
+                case .image:
+                    guard let filename = item.imageFilename,
+                          let imagesDir = self.imagesDirectory() else { continue }
+                    let fileURL = imagesDir.appendingPathComponent(filename)
+                    guard FileManager.default.fileExists(atPath: fileURL.path) else {
+                        // image file missing -> drop
+                        continue
+                    }
+                    if NSImage(contentsOf: fileURL) != nil {
+                        // Check dimensions to filter thumbnails
+                        if let data = try? Data(contentsOf: fileURL),
+                           let rep = NSBitmapImageRep(data: data) {
+                            let width = rep.pixelsWide
+                            let height = rep.pixelsHigh
+                            let thumbnailThreshold = 256
+                            if width <= thumbnailThreshold && height <= thumbnailThreshold {
+                                // too small -> delete file & drop
+                                self.deleteImageIfNeeded(for: item)
+                                continue
+                            }
+                        }
+                        retained.append(item)
+                    } else {
+                        // invalid image file -> drop
+                        continue
+                    }
+                }
+            }
+
+            self.storedItems = retained
             self.saveItemsToDisk()
             self.notifyChange()
         }
@@ -122,7 +191,49 @@ final class ClipboardStorage {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
             let decoded = try decoder.decode([ClipboardItem].self, from: data)
-            return decoded.sorted(by: Self.sortPredicate)
+
+            // Filter out invalid entries: non-image items saved as image, or text entries with no meaningful text
+            let cleaned = decoded.filter { item in
+                switch item.type {
+                case .text:
+                    // Keep text only if it has non-empty trimmed text
+                    if let txt = item.text?.trimmingCharacters(in: .whitespacesAndNewlines), !txt.isEmpty {
+                        return true
+                    }
+                    return false
+                case .image:
+                    // Ensure image filename exists and is a valid image on disk
+                    guard let filename = item.imageFilename,
+                          let imagesDir = imagesDirectory() else { return false }
+                    let fileURL = imagesDir.appendingPathComponent(filename)
+                    guard FileManager.default.fileExists(atPath: fileURL.path) else { return false }
+                    if NSImage(contentsOf: fileURL) != nil {
+                        // Additional heuristic: reject images that are very small thumbnails (likely from QuickLook)
+                        // Use NSBitmapImageRep to inspect pixel dimensions
+                        if let data = try? Data(contentsOf: fileURL),
+                           let rep = NSBitmapImageRep(data: data) {
+                            let width = rep.pixelsWide
+                            let height = rep.pixelsHigh
+                            let thumbnailThreshold = 256
+                            if width <= thumbnailThreshold && height <= thumbnailThreshold {
+                                // Likely a small thumbnail; discard
+                                return false
+                            }
+                        }
+                        return true
+                    } else {
+                        // Not a valid image file
+                        return false
+                    }
+                }
+            }
+
+            return cleaned.sorted { lhs, rhs in
+                if lhs.pinned != rhs.pinned {
+                    return lhs.pinned && !rhs.pinned
+                }
+                return lhs.date > rhs.date
+            }
         } catch {
             NSLog("ClipboardStorage load error: %{public}@", error.localizedDescription)
             return []
@@ -136,7 +247,7 @@ final class ClipboardStorage {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted]
             encoder.dateEncodingStrategy = .iso8601
-            let data = try encoder.encode(items)
+            let data = try encoder.encode(storedItems)
             try ensureParentDirectory(for: url)
             try data.write(to: url, options: .atomic)
         } catch {
@@ -173,7 +284,7 @@ final class ClipboardStorage {
             try ensureDirectoryExists(at: base)
             return base
         } catch {
-            NSLog("ClipboardStorage images directory error: %{public}@", error.localizedDescription)
+            NSLog("ClipboardStorage images directory error: %{public}@(, error.localizedDescription)")
             return nil
         }
     }
@@ -231,4 +342,3 @@ final class ClipboardStorage {
         }
     }
 }
-

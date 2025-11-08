@@ -1,0 +1,54 @@
+/* Localizable.strings
+   Clippy
+   Created by Aakash Rohilla on 07/11/25.
+*/
+
+// Preferences
+"preferences_title" = "Preferences";
+"hotkey_section" = "Hotkey";
+"press_to_record_hotkey" = "Press to record new hotkey";
+"auto_paste_label" = "Auto-paste into front app";
+"accessibility_permission_required" = "Requires Accessibility permission";
+"open_accessibility_settings" = "Open Accessibility Settings";
+"max_clipboard_items" = "Maximum clipboard items";
+"10_items" = "10 items";
+"15_items" = "15 items";
+"30_items" = "30 items";
+"start_at_login" = "Start at login";
+"start_at_login_description" = "Launch Clippy automatically when you log in";
+"accessibility_alert_title" = "Accessibility Permission Required";
+"accessibility_alert_message" = "Clippy needs Accessibility permission to auto-paste clipboard items into other apps. Please enable it in System Preferences.";
+"open_settings" = "Open Settings";
+"cancel" = "Cancel";
+"press_keys" = "Press keys...";
+"recording_hotkey" = "Recording hotkey, press keys now";
+"current_hotkey" = "Current hotkey: %@. Click to change.";
+"auto_paste_toggle" = "Auto-paste toggle";
+"max_clipboard_items_picker" = "Maximum clipboard items picker";
+"start_at_login_toggle" = "Start at login toggle";
+
+// Quick Select View
+"search_clips" = "Search clips";
+"search_clipboard_items" = "Search clipboard items";
+"no_matches" = "No matches";
+"no_matches_accessibility" = "No clipboard items match your search";
+"unpin_item" = "Unpin item";
+"pin_item" = "Pin item";
+"export_item" = "Export item";
+"delete_item" = "Delete item";
+"copy" = "Copy";
+"unpin" = "Unpin";
+"pin" = "Pin";
+"export" = "Export…";
+"delete" = "Delete";
+"preview_image" = "Preview of clipboard image";
+"preview_text" = "Preview of clipboard text";
+"select_to_preview" = "Select an item to preview";
+"copy_selection" = "Copy Selection";
+"image_unavailable" = "Image unavailable";
+"copy_selected_item" = "Copy selected item";
+
+// Content View
+"delete" = "Delete";
+"unpin" = "Unpin";
+"pin" = "Pin";

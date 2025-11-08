@@ -1,0 +1,155 @@
+//
+//  ContentView.swift
+//  Clippy
+//
+//  Created by Aakash Rohilla on 07/11/25.
+//
+
+import AppKit
+import Foundation
+import Combine
+import UniformTypeIdentifiers
+import ImageIO
+
+final class ClipboardMonitor: ObservableObject {
+    static let shared = ClipboardMonitor()
+    
+    @Published var lastSeen: Date = Date()
+    
+    private var timer: Timer?
+    private var lastChangeCount: Int = NSPasteboard.general.changeCount
+    
+    private init() {}
+    
+    func startPolling() {
+        lastChangeCount = NSPasteboard.general.changeCount
+        
+        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            self?.checkPasteboard()
+        }
+    }
+    
+    func stopPolling() {
+        timer?.invalidate()
+        timer = nil
+    }
+    
+    private func checkPasteboard() {
+        let pasteboard = NSPasteboard.general
+        let currentChangeCount = pasteboard.changeCount
+        
+        guard currentChangeCount != lastChangeCount else { return }
+        
+        lastChangeCount = currentChangeCount
+        lastSeen = Date()
+        
+        handlePasteboard(pasteboard)
+    }
+    
+    /// Extracts a filename from the pasteboard, checking all relevant types in priority order.
+    private func extractFilename(from pb: NSPasteboard) -> String? {
+        // 1. Check for .fileURL / public.file-url
+        for item in pb.pasteboardItems ?? [] {
+            if let fileURLString = item.string(forType: .fileURL) ?? item.string(forType: NSPasteboard.PasteboardType("public.file-url")),
+               let url = URL(string: fileURLString), url.isFileURL {
+                return url.lastPathComponent
+            }
+        }
+        // 2. Check for NSFilenamesPboardType (legacy)
+        for item in pb.pasteboardItems ?? [] {
+            if let fileList = item.propertyList(forType: NSPasteboard.PasteboardType("NSFilenamesPboardType")) as? [String],
+               let first = fileList.first {
+                return URL(fileURLWithPath: first).lastPathComponent
+            }
+        }
+        // 3. Check for public.url (browser images)
+        for item in pb.pasteboardItems ?? [] {
+            if let urlString = item.string(forType: NSPasteboard.PasteboardType("public.url")),
+               let url = URL(string: urlString) {
+                return url.lastPathComponent
+            }
+        }
+        // 4. Promised files (com.apple.pasteboard.promised-file)
+        for item in pb.pasteboardItems ?? [] {
+            if let promised = item.propertyList(forType: NSPasteboard.PasteboardType("com.apple.pasteboard.promised-file")) {
+                if let arr = promised as? [String], let first = arr.first {
+                    return URL(fileURLWithPath: first).lastPathComponent
+                } else if let str = promised as? String {
+                    return URL(fileURLWithPath: str).lastPathComponent
+                }
+            }
+        }
+        // 5. Inspect image data metadata for possible title/name
+        for type in [NSPasteboard.PasteboardType.tiff, NSPasteboard.PasteboardType("public.png"), NSPasteboard.PasteboardType("public.jpeg") ] {
+            if let data = pb.data(forType: type) {
+                if let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
+                   let properties = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil) as? [CFString: Any] {
+                    if let name = properties[kCGImagePropertyTIFFImageDescription] as? String {
+                        return name
+                    }
+                    if let name = properties[kCGImagePropertyPNGTitle] as? String {
+                        return name
+                    }
+                    if let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any],
+                       let name = exif["ImageDescription" as CFString] as? String {
+                        return name
+                    }
+                }
+            }
+        }
+        // 6. Fallback: generate friendly name
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyyMMdd_HHmmss"
+        let timestamp = formatter.string(from: Date())
+        return "Image_\(timestamp).png"
+    }
+
+    /// Handles pasteboard and saves image/text items with extracted filename
+    private func handlePasteboard(_ pb: NSPasteboard) {
+        let displayName = extractFilename(from: pb)
+        // Check for image data
+        let imagePasteboardTypes: [NSPasteboard.PasteboardType] = [
+            .tiff,
+            NSPasteboard.PasteboardType(UTType.png.identifier),
+            NSPasteboard.PasteboardType(UTType.jpeg.identifier),
+            NSPasteboard.PasteboardType(UTType.heic.identifier),
+            NSPasteboard.PasteboardType(UTType.gif.identifier)
+        ]
+        if let types = pb.types, types.contains(where: { imagePasteboardTypes.contains($0) }) {
+            if let image = NSImage(pasteboard: pb) {
+                let item = ClipboardItem(type: .image, text: nil, imageFilename: nil, displayName: displayName, originalImagePath: nil, date: Date(), pinned: false)
+                ClipboardStorage.shared.add(item, image: image)
+                return
+            }
+        }
+        // Check for plain text
+        if let stringObjects = pb.readObjects(forClasses: [NSString.self], options: nil) as? [String], let first = stringObjects.first {
+            let trimmed = first.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty {
+                let item = ClipboardItem(type: .text, text: first, imageFilename: nil, displayName: nil, originalImagePath: nil, date: Date(), pinned: false)
+                ClipboardStorage.shared.add(item, image: nil)
+                return
+            }
+        }
+    }
+
+    func copyToPasteboard(_ item: ClipboardItem) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        
+        switch item.type {
+        case .text:
+            if let text = item.text {
+                pasteboard.setString(text, forType: .string)
+            }
+        case .image:
+            if let url = ClipboardStorage.shared.imageURL(for: item),
+               let image = NSImage(contentsOf: url) {
+                pasteboard.writeObjects([image])
+            }
+        }
+        
+        // Update change count to avoid re-processing our own paste
+        lastChangeCount = pasteboard.changeCount
+    }
+}

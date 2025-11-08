@@ -1,0 +1,94 @@
+import AppKit
+import SwiftUI
+
+final class MenuBarController: NSObject {
+    private let statusItem: NSStatusItem
+    private let popover: NSPopover
+    private var preferencesWindow: NSWindow?
+
+    override init() {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        popover = NSPopover()
+        super.init()
+
+        configureStatusItem()
+        configurePopover()
+    }
+
+    private func configureStatusItem() {
+        guard let button = statusItem.button else { return }
+
+        button.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Clipboard History")
+        button.target = self
+        button.action = #selector(togglePopover(_:))
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+    }
+
+    @objc
+    private func togglePopover(_ sender: Any?) {
+        guard let button = statusItem.button else { return }
+        
+        // Check for right-click
+        if let event = NSApp.currentEvent, event.type == .rightMouseUp {
+            showContextMenu()
+            return
+        }
+
+        if popover.isShown {
+            popover.performClose(sender)
+        } else {
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
+        }
+    }
+    
+    private func showContextMenu() {
+        let menu = NSMenu()
+        
+        menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(showPreferences), keyEquivalent: ","))
+        menu.addItem(NSMenuItem.separator())
+        menu.addItem(NSMenuItem(title: "Quit Clippy", action: #selector(quitApp), keyEquivalent: "q"))
+        
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
+    }
+    
+    @objc
+    private func showPreferences() {
+        if let window = preferencesWindow {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 440),
+            styleMask: [.titled, .closable, .miniaturizable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "Clippy Preferences"
+        window.center()
+        window.contentView = NSHostingView(rootView: PreferencesView())
+        window.isReleasedWhenClosed = false
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        
+        preferencesWindow = window
+    }
+    
+    @objc
+    private func quitApp() {
+        NSApp.terminate(nil)
+    }
+
+    private func configurePopover() {
+        popover.behavior = .transient
+        popover.animates = true
+        popover.contentSize = NSSize(width: 420, height: 540)
+        popover.contentViewController = NSHostingController(rootView: ContentView() as ContentView)
+
+        // Swap the popover for a persistent NSWindow if you later decide to keep
+        // the interface always visible instead of appearing on demand.
+    }
+}
