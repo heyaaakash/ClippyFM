@@ -119,6 +119,11 @@ class Preferences: ObservableObject {
         self.gridDensity = finalGridDensity
         self.storagePolicy = finalStoragePolicy
         self.preferredView = finalPreferredView
+
+        // If the preference was missing in UserDefaults, write the resolved default so subsequent launches are consistent.
+        if defaults.object(forKey: Keys.preferredView) == nil {
+            defaults.set(finalPreferredView.rawValue, forKey: Keys.preferredView)
+        }
         
         // Set default for maxItems if it was 0
         if loadedMaxItems == 0 {

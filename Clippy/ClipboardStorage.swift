@@ -41,9 +41,46 @@ final class ClipboardStorage {
 
             var newItem = item
 
-            if let image, let imageURL = self.prepareImageURL(for: newItem.id),
-               self.write(image: image, to: imageURL) {
-                newItem.imageFilename = imageURL.lastPathComponent
+            if let image {
+                // Try a set of common image extensions in order of preference. For each extension we prepare a destination URL
+                // and ask write(image:to:) to produce that format. write(_:to:) will honor the destination extension where possible.
+                let preferredExtensions = ["png", "jpeg", "jpg", "gif", "tiff", "heic"]
+                var saved = false
+                for ext in preferredExtensions {
+                        if let imageURL = self.prepareImageURL(for: newItem.id, preferredExtension: ext), self.write(image: image, to: imageURL) {
+                        newItem.imageFilename = imageURL.lastPathComponent
+                        #if DEBUG
+                        NSLog("Saved image for item \(newItem.id.uuidString) -> \(imageURL.lastPathComponent)")
+                        #endif
+                        saved = true
+                        break
+                    }
+                }
+
+                // If we still haven't saved the image, try a generic tiff name.
+                if !saved, let imageURL = self.prepareImageURL(for: newItem.id, preferredExtension: "tiff"), self.write(image: image, to: imageURL) {
+                    newItem.imageFilename = imageURL.lastPathComponent
+                    #if DEBUG
+                    NSLog("Saved image for item \(newItem.id.uuidString) -> \(imageURL.lastPathComponent)")
+                    #endif
+                    saved = true
+                }
+
+                // Final fallback: copy the original file (if present) into images directory, preserving its extension.
+                if !saved, let originalPath = newItem.originalImagePath {
+                    let origURL = URL(fileURLWithPath: originalPath)
+                    let ext = origURL.pathExtension.isEmpty ? "png" : origURL.pathExtension
+                    if let destURL = self.prepareImageURL(for: newItem.id, preferredExtension: ext) {
+                        do {
+                            try self.ensureParentDirectory(for: destURL)
+                            try FileManager.default.copyItem(at: origURL, to: destURL)
+                            newItem.imageFilename = destURL.lastPathComponent
+                            saved = true
+                        } catch {
+                            NSLog("ClipboardStorage image copy fallback error: \(error.localizedDescription)")
+                        }
+                    }
+                }
             }
 
             self.storedItems.insert(newItem, at: 0)
@@ -339,7 +376,7 @@ final class ClipboardStorage {
             try ensureDirectoryExists(at: base)
             return base
         } catch {
-            NSLog("ClipboardStorage images directory error: %{public}@(, error.localizedDescription)")
+            NSLog("ClipboardStorage images directory error: %{public}@", error.localizedDescription)
             return nil
         }
     }
@@ -361,20 +398,65 @@ final class ClipboardStorage {
         try ensureDirectoryExists(at: directory)
     }
 
-    private func prepareImageURL(for id: UUID) -> URL? {
-        imagesDirectory()?.appendingPathComponent("\(id.uuidString).tiff", isDirectory: false)
+    private func prepareImageURL(for id: UUID, preferredExtension: String = "tiff") -> URL? {
+        imagesDirectory()?.appendingPathComponent("\(id.uuidString).\(preferredExtension)", isDirectory: false)
     }
 
     private func write(image: NSImage, to url: URL) -> Bool {
-        guard let tiffData = image.tiffRepresentation else { return false }
-        do {
-            try ensureParentDirectory(for: url)
-            try tiffData.write(to: url, options: .atomic)
-            return true
-        } catch {
-            NSLog("ClipboardStorage image write error: %{public}@", error.localizedDescription)
-            return false
+        let ext = url.pathExtension.lowercased()
+
+        func writeData(_ data: Data) -> Bool {
+            do {
+                try ensureParentDirectory(for: url)
+                try data.write(to: url, options: .atomic)
+                return true
+            } catch {
+                NSLog("ClipboardStorage image write error (\(ext)): \(error.localizedDescription)")
+                return false
+            }
         }
+
+        // Helper: produce a bitmap rep from the NSImage
+        func bitmapRep(from image: NSImage) -> NSBitmapImageRep? {
+            if let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+                return NSBitmapImageRep(cgImage: cg)
+            }
+            for rep in image.representations {
+                if let br = rep as? NSBitmapImageRep { return br }
+            }
+            return nil
+        }
+
+        // Prefer format based on destination extension
+        switch ext {
+        case "png":
+            if let rep = bitmapRep(from: image), let data = rep.representation(using: .png, properties: [:]) {
+                return writeData(data)
+            }
+        case "jpg", "jpeg":
+            if let rep = bitmapRep(from: image), let data = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.9]) {
+                return writeData(data)
+            }
+        case "gif":
+            if let rep = bitmapRep(from: image), let data = rep.representation(using: .gif, properties: [:]) {
+                return writeData(data)
+            }
+        case "heic":
+            // HEIC isn't directly supported via NSBitmapImageRep on all SDKs; fall back to JPEG for now.
+            if let rep = bitmapRep(from: image), let data = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.9]) {
+                return writeData(data)
+            }
+        default:
+            // default: try tiff first, then png
+            if let tiffData = image.tiffRepresentation {
+                if writeData(tiffData) { return true }
+            }
+            if let rep = bitmapRep(from: image), let data = rep.representation(using: .png, properties: [:]) {
+                return writeData(data)
+            }
+        }
+
+        return false
     }
 
     private func deleteImageIfNeeded(for item: ClipboardItem) {

@@ -2,7 +2,7 @@ import Foundation
 
 /**
  ════════════════════════════════════════════════════════════════════════════════
- CLIPPY - KEYBOARD SHORTCUTS QUICK REFERENCE
+ CLIPPYFM - KEYBOARD SHORTCUTS QUICK REFERENCE
  ════════════════════════════════════════════════════════════════════════════════
  
  POWER USER SHORTCUTS (NEW - HIGH PRIORITY IMPLEMENTATION)
@@ -36,7 +36,7 @@ import Foundation
  │         │                                 │ shortcuts in a tooltip.         │
  │         │                                 │ Toggle on/off, non-blocking.    │
  ├─────────┼─────────────────────────────────┼─────────────────────────────────┤
- │ Esc     │ Close Clippy window             │ Immediately closes the popover. │
+ │ Esc     │ Close ClippyFM window             │ Immediately closes the popover. │
  │         │                                 │ Fast way to exit without mouse. │
  └─────────┴─────────────────────────────────┴─────────────────────────────────┘
  
@@ -47,7 +47,7 @@ import Foundation
  
  SCENARIO 1: QUICK COPY (FASTEST)
  ─────────────────────────────────
-   1. Open Clippy with hotkey
+  1. Open ClippyFM with hotkey
    2. Press 1, 2, 3, etc. (or type to search)
    3. Item copied instantly!
    4. Auto-dismiss (if enabled) or press Esc
@@ -58,7 +58,7 @@ import Foundation
  
  SCENARIO 2: COPY WITH SELECTION
  ────────────────────────────────
-   1. Open Clippy with hotkey
+   1. Open ClippyFM with hotkey
    2. Press arrow keys to navigate
    3. Press Enter to copy selected item
    4. Auto-dismiss (if enabled) or press Esc
@@ -118,7 +118,7 @@ import Foundation
  
  💡 TIP 4: Auto-Dismiss Workflow
      Enable "Auto-dismiss after copy" in Preferences.
-     Clippy closes automatically after copying = maximum speed.
+     ClippyFM closes automatically after copying = maximum speed.
  
  💡 TIP 5: Show Keyboard Hints Anytime
      Press ? whenever you forget a shortcut.

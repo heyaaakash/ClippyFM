@@ -1,12 +1,13 @@
 //
 //  ContentView.swift
-//  Clippy
+//  ClippyFM
 //
 //  Created by Aakash Rohilla on 07/11/25.
 //
 
 import SwiftUI
 import UniformTypeIdentifiers
+import AppKit
 
 struct ContentView: View {
     @ObservedObject private var monitor = ClipboardMonitor.shared
@@ -14,23 +15,66 @@ struct ContentView: View {
     @State private var items: [ClipboardItem] = ClipboardStorage.shared.items
     @State private var selectedId: UUID?
     @State private var searchText = ""
+    @State private var selectedChip: Chip = .all
     @Namespace private var selectionNamespace
 
     private let storage = ClipboardStorage.shared
 
     private var filteredItems: [ClipboardItem] {
-        if searchText.isEmpty {
-            return items
-        } else {
-            return items.filter {
-                $0.text?.localizedCaseInsensitiveContains(searchText) ?? false
+        // First filter by chip selection
+        let byChip: [ClipboardItem] = {
+            switch selectedChip {
+            case .all:
+                return items
+            case .text:
+                return items.filter { $0.type == .text }
+            case .images:
+                return items.filter { $0.type == .image }
+            case .links:
+                return items.filter { item in
+                    guard item.type == .text, let txt = item.text else { return false }
+                    return Self.containsLink(in: txt)
+                }
             }
+        }()
+
+        // Then apply search text (if any)
+        guard !searchText.isEmpty else { return byChip }
+
+        return byChip.filter { item in
+            // Prefer matching against text for text items, and displayName for images
+            if let text = item.text, !text.isEmpty {
+                return text.localizedCaseInsensitiveContains(searchText)
+            }
+
+            if let name = item.displayName, !name.isEmpty {
+                return name.localizedCaseInsensitiveContains(searchText)
+            }
+
+            return false
         }
     }
 
+    private enum Chip: String, CaseIterable {
+        case all = "All"
+        case text = "Text"
+        case images = "Images"
+        case links = "Links"
+    }
+
+    private static func containsLink(in text: String) -> Bool {
+        // Use NSDataDetector to detect links in the text
+        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return false }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        let matches = detector.matches(in: text, options: [], range: range)
+        return !matches.isEmpty
+    }
+
     @State private var isVisible: Bool = true
+    @State private var preferencesWindow: NSWindow?
     // Initialize the grid/list mode from user preferences (default is Grid)
     @State private var isGridView: Bool = Preferences.shared.preferredView == .grid
+    
 
     var body: some View {
         ZStack {
@@ -39,48 +83,84 @@ struct ContentView: View {
                 Color.black.opacity(0.001)
                     .ignoresSafeArea()
                     .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.18)) {
-                            isVisible = false
-                        }
+                        // Request that the popover/window be closed by the controller
+                        NotificationCenter.default.post(name: .clippyFMShouldClosePopover, object: nil)
                     }
             }
             if isVisible {
                 VStack(spacing: 0) {
                     HStack(spacing: 8) {
+                        // Single toggle button on the left that shows the active view icon
+                        ToggleIconButton(
+                            systemName: isGridView ? "square.grid.2x2" : "list.bullet",
+                            selected: true, // visually highlight the active state
+                            accessibilityLabel: isGridView ? "Grid view" : "List view",
+                            action: {
+                                withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
+                                    isGridView.toggle()
+                                    // Persist user preference
+                                    preferences.preferredView = isGridView ? .grid : .list
+                                }
+                            }
+                        )
+
+                        Spacer()
+
                         SearchBar(
                             text: $searchText,
                             resultCount: filteredItems.count,
                             showResultCount: !searchText.isEmpty
                         )
                         .frame(height: 36)
-                        .frame(minWidth: 0, maxWidth: 320)
-                        Spacer(minLength: 0)
-                        HStack(spacing: 8) {
-                            ToggleIconButton(
-                                systemName: "list.bullet",
-                                selected: !isGridView,
-                                accessibilityLabel: "Switch to list view",
-                                action: {
-                                    withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                                        isGridView = false
-                                    }
-                                }
-                            )
-                            ToggleIconButton(
-                                systemName: "square.grid.2x2",
-                                selected: isGridView,
-                                accessibilityLabel: "Switch to grid view",
-                                action: {
-                                    withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                                        isGridView = true
-                                    }
-                                }
-                            )
-                        }
+                        .frame(minWidth: 200, maxWidth: 420)
+
+                        Spacer()
+
+                        // Settings button on the right
+                        ToggleIconButton(
+                            systemName: "gearshape",
+                            selected: false,
+                            accessibilityLabel: "Preferences",
+                            action: {
+                                showPreferencesWindow()
+                            }
+                        )
                     }
                     .padding(.horizontal, 12)
                     .padding(.top, 8)
                     .padding(.bottom, 4)
+
+                    // Chips bar below search
+                    HStack(spacing: 8) {
+                        ForEach(Chip.allCases, id: \ .self) { chip in
+                            Button(action: {
+                                withAnimation(.easeInOut) {
+                                    selectedChip = chip
+                                }
+                            }) {
+                                Text(chip.rawValue)
+                                    .font(.caption)
+                                    .padding(.vertical, 6)
+                                    .padding(.horizontal, 10)
+                                    .background(
+                                        Group {
+                                            if selectedChip == chip {
+                                                RoundedRectangle(cornerRadius: 12)
+                                                    .fill(Color.accentColor.opacity(0.16))
+                                            } else {
+                                                RoundedRectangle(cornerRadius: 12)
+                                                    .fill(Color(nsColor: .controlBackgroundColor))
+                                            }
+                                        }
+                                    )
+                                    .foregroundColor(selectedChip == chip ? .accentColor : .primary)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 6)
 
                     if filteredItems.isEmpty {
                         EmptyStateView(searchText: searchText, hasItems: !items.isEmpty)
@@ -98,7 +178,7 @@ struct ContentView: View {
                 }
                 .background(.ultraThinMaterial)
                 // Reduce minimum width to match the narrower popover
-                .frame(minWidth: 350) // let height be flexible so clipboard content can expand
+                .frame(minWidth: 380) // let height be flexible so clipboard content can expand
                 .cornerRadius(16)
                 .shadow(color: .black.opacity(0.2), radius: 12, y: 6)
                 .transition(.scale.combined(with: .opacity))
@@ -124,6 +204,10 @@ struct ContentView: View {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
                 refreshItems()
             }
+        }
+        .onReceive(preferences.$preferredView) { newMode in
+            // Keep local state in sync with persisted preference
+            isGridView = (newMode == .grid)
         }
         .onKeyPress(.escape) {
             // Close window on Escape key
@@ -215,6 +299,30 @@ struct ContentView: View {
                 NSLog("Export failed: %{public}@", error.localizedDescription)
             }
         }
+    }
+
+    // MARK: - Preferences window
+    private func showPreferencesWindow() {
+        if let window = preferencesWindow {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 440),
+            styleMask: [.titled, .closable, .miniaturizable],
+            backing: .buffered,
+            defer: false
+        )
+    window.title = "ClippyFM Preferences"
+        window.center()
+        window.contentView = NSHostingView(rootView: PreferencesView())
+        window.isReleasedWhenClosed = false
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+
+        preferencesWindow = window
     }
 }
 

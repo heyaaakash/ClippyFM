@@ -1,5 +1,5 @@
 /* Localizable.strings
-   Clippy
+   ClippyFM
    Created by Aakash Rohilla on 07/11/25.
 */
 
@@ -15,9 +15,9 @@
 "15_items" = "15 items";
 "30_items" = "30 items";
 "start_at_login" = "Start at login";
-"start_at_login_description" = "Launch Clippy automatically when you log in";
+"start_at_login_description" = "Launch ClippyFM automatically when you log in";
 "accessibility_alert_title" = "Accessibility Permission Required";
-"accessibility_alert_message" = "Clippy needs Accessibility permission to auto-paste clipboard items into other apps. Please enable it in System Preferences.";
+"accessibility_alert_message" = "ClippyFM needs Accessibility permission to auto-paste clipboard items into other apps. Please enable it in System Settings.";
 "open_settings" = "Open Settings";
 "cancel" = "Cancel";
 "press_keys" = "Press keys...";

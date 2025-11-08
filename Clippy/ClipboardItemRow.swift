@@ -1,6 +1,6 @@
 //
 //  ClipboardItemRow.swift
-//  Clippy
+//  ClippyFM
 //
 //  Created by Aakash Rohilla on 07/11/25.
 //

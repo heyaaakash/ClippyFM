@@ -6,7 +6,7 @@ import Combine
 final class ThumbnailCache {
     static let shared = ThumbnailCache()
     private let cache = NSCache<NSString, NSImage>()
-    private let queue = DispatchQueue(label: "com.clippy.thumbnail", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.clippyfm.thumbnail", qos: .userInitiated)
 
     func thumbnail(for item: ClipboardItem, size: CGSize, completion: @escaping (NSImage?) -> Void) {
         let key = cacheKey(for: item, size: size)

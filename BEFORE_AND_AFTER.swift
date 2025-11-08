@@ -2,10 +2,10 @@ import Foundation
 
 /**
  ════════════════════════════════════════════════════════════════════════════════
- CLIPPY - BEFORE & AFTER: HIGH PRIORITY IMPROVEMENTS
+ CLIPPYFM - BEFORE & AFTER: HIGH PRIORITY IMPROVEMENTS
  ════════════════════════════════════════════════════════════════════════════════
  
- This document shows the visual and functional improvements made to Clippy's
+ This document shows the visual and functional improvements made to ClippyFM's
  UX/UI following the high-priority recommendations.
  
  ════════════════════════════════════════════════════════════════════════════════
@@ -20,7 +20,7 @@ import Foundation
  • Power users had to grab mouse to copy quickly
  
  User Flow (SLOW):
-   [Open Clippy] → [Mouse hover to item] → [Click] → [Item copied]
+  [Open ClippyFM] → [Mouse hover to item] → [Click] → [Item copied]
    ⏱️ ~1.5 seconds, requires mouse
  
  AFTER:
@@ -32,7 +32,7 @@ import Foundation
  ✅ Enter still copies (alternative method)
  
  User Flow (FAST):
-   [Open Clippy] → [Press 1-9] → [Item copied, window closes]
+  [Open ClippyFM] → [Press 1-9] → [Item copied, window closes]
    ⏱️ ~0.5 seconds, ZERO mouse, pure keyboard
  
  IMPACT:
@@ -110,9 +110,9 @@ import Foundation
    Quick Start
    
    🔵 1️⃣  Copy from any app
-      Clippy automatically captures everything
+  ClippyFM automatically captures everything
    
-   🟢 2️⃣  Open Clippy with your hotkey
+  🟢 2️⃣  Open ClippyFM with your hotkey
       Use keyboard or menu bar icon
    
    🟠 3️⃣  Use shortcuts to copy faster

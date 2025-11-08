@@ -1,7 +1,7 @@
 /**
  ════════════════════════════════════════════════════════════════════════════════
  
- CLIPPY CLIPBOARD MANAGER - EXECUTIVE SUMMARY
+ CLIPPYFM CLIPBOARD MANAGER - EXECUTIVE SUMMARY
  High Priority UX/UI Improvements Implementation
  
  ════════════════════════════════════════════════════════════════════════════════
@@ -159,7 +159,7 @@
  
  WORKFLOW EXAMPLE:
    User: "I need item #2"
-   1. Press hotkey to open Clippy
+  1. Press hotkey to open ClippyFM
    2. Press "2"
    3. Item copied instantly ✓
    ⏱️ Total time: 0.5 seconds
@@ -268,9 +268,9 @@
 // MARK: - COMPETITIVE ANALYSIS
 
 /**
- HOW CLIPPY COMPARES (after improvements):
+HOW CLIPPYFM COMPARES (after improvements):
  
- FEATURE              ALFRED    RAYCAST   CLIPPY (NEW)
+ FEATURE              ALFRED    RAYCAST   CLIPPYFM (NEW)
  ─────────────────────────────────────────────────────
  Keyboard shortcuts   ✅ Yes    ✅ Yes    ✅ Yes NEW
  Copy confirmation    ✅ Yes    ✅ Yes    ✅ Yes NEW
@@ -281,7 +281,7 @@
  Empty state guide   ❌ No     ✅ Yes    ✅ Yes NEW
  Easy shortcuts      ✅ Yes    ✅ Yes    ✅ Yes NEW
  
- VERDICT: Clippy now holds its own as a premium clipboard manager
+ VERDICT: ClippyFM now holds its own as a premium clipboard manager
 */
 
 // MARK: - ESTIMATED IMPACT
@@ -313,7 +313,7 @@
 /**
  ════════════════════════════════════════════════════════════════════════════════
  
- Clippy has been successfully enhanced with all 6 high-priority UX/UI improvements.
+ ClippyFM has been successfully enhanced with all 6 high-priority UX/UI improvements.
  
  The app now features:
  • Professional keyboard-first workflow (3-4x faster)

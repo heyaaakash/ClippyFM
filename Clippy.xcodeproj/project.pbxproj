@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		07E618AC2EBE2E8600B3D53F /* Clippy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Clippy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		07E618AC2EBE2E8600B3D53F /* ClippyFM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClippyFM.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -40,7 +40,7 @@
 		07E618AD2EBE2E8600B3D53F /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				07E618AC2EBE2E8600B3D53F /* Clippy.app */,
+				07E618AC2EBE2E8600B3D53F /* ClippyFM.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +48,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		07E618AB2EBE2E8600B3D53F /* Clippy */ = {
+		07E618AB2EBE2E8600B3D53F /* ClippyFM */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 07E618B72EBE2E8700B3D53F /* Build configuration list for PBXNativeTarget "Clippy" */;
+			buildConfigurationList = 07E618B72EBE2E8700B3D53F /* Build configuration list for PBXNativeTarget "ClippyFM" */;
 			buildPhases = (
 				07E618A82EBE2E8600B3D53F /* Sources */,
 				07E618A92EBE2E8600B3D53F /* Frameworks */,
@@ -63,11 +63,11 @@
 			fileSystemSynchronizedGroups = (
 				07E618AE2EBE2E8600B3D53F /* Clippy */,
 			);
-			name = Clippy;
+			name = ClippyFM;
 			packageProductDependencies = (
 			);
-			productName = Clippy;
-			productReference = 07E618AC2EBE2E8600B3D53F /* Clippy.app */;
+			productName = ClippyFM;
+			productReference = 07E618AC2EBE2E8600B3D53F /* ClippyFM.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -99,7 +99,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				07E618AB2EBE2E8600B3D53F /* Clippy */,
+				07E618AB2EBE2E8600B3D53F /* ClippyFM */,
 			);
 		};
 /* End PBXProject section */
@@ -260,8 +260,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = aakash.Clippy;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = aakash.ClippyFM;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -290,8 +290,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = aakash.Clippy;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = aakash.ClippyFM;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -315,7 +315,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		07E618B72EBE2E8700B3D53F /* Build configuration list for PBXNativeTarget "Clippy" */ = {
+		07E618B72EBE2E8700B3D53F /* Build configuration list for PBXNativeTarget "ClippyFM" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				07E618B82EBE2E8700B3D53F /* Debug */,

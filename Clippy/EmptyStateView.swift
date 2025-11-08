@@ -1,6 +1,6 @@
 //
 //  EmptyStateView.swift
-//  Clippy
+//  ClippyFM
 //
 //  Created by Aakash Rohilla on 07/11/25.
 //
@@ -48,7 +48,7 @@ struct EmptyStateView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Copy from any app")
                                 .font(.callout.weight(.semibold))
-                            Text("Clippy automatically captures everything")
+                            Text("ClippyFM automatically captures everything")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -61,7 +61,7 @@ struct EmptyStateView: View {
                             .frame(width: 24)
                         
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Open Clippy with your hotkey")
+                            Text("Open ClippyFM with your hotkey")
                                 .font(.callout.weight(.semibold))
                             Text("Use keyboard or menu bar icon")
                                 .font(.caption)

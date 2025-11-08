@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  Clippy
+//  ClippyFM
 //
 //  Created by Aakash Rohilla on 07/11/25.
 //
@@ -107,7 +107,67 @@ final class ClipboardMonitor: ObservableObject {
     /// Handles pasteboard and saves image/text items with extracted filename
     private func handlePasteboard(_ pb: NSPasteboard) {
         let displayName = extractFilename(from: pb)
-        // Check for image data
+        // Debug: log incoming pasteboard types
+        #if DEBUG
+        if let types = pb.types {
+            let names = types.map { $0.rawValue }.joined(separator: ", ")
+            NSLog("Pasteboard types: \(names)")
+        } else {
+            NSLog("Pasteboard has no types")
+        }
+        #endif
+        // If pasteboard contains file URLs (e.g., copying an image file from Finder), read the file and create an image item
+        if let fileObjects = pb.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] {
+            #if DEBUG
+            NSLog("Found file URLs on pasteboard: \(fileObjects.map({ $0.path }))")
+            #endif
+            for fileURL in fileObjects where fileURL.isFileURL {
+                #if DEBUG
+                NSLog("Examining file URL: \(fileURL.path)")
+                #endif
+                // Only accept actual image files. First try UTType based on extension, then fall back to checking via ImageIO.
+                var isImageFile = false
+                let ext = fileURL.pathExtension.lowercased()
+                if !ext.isEmpty, let ut = UTType(filenameExtension: ext) {
+                    if ut.conforms(to: .image) {
+                        isImageFile = true
+                        #if DEBUG
+                        NSLog("UTType check: extension '\(ext)' conforms to .image")
+                        #endif
+                    }
+                }
+
+                if !isImageFile {
+                    // Fallback: try to create an image source (works even if extension is missing/wrong)
+                    if let _ = CGImageSourceCreateWithURL(fileURL as CFURL, nil) {
+                        isImageFile = true
+                        #if DEBUG
+                        NSLog("ImageIO check: file at \(fileURL.path) appears to be an image")
+                        #endif
+                    }
+                }
+                guard isImageFile else {
+                    #if DEBUG
+                    NSLog("Skipping non-image file: \(fileURL.path)")
+                    #endif
+                    continue
+                }
+
+                if let image = NSImage(contentsOf: fileURL) {
+                    let display = displayName ?? fileURL.lastPathComponent
+                    #if DEBUG
+                    NSLog("Loaded image from file URL: \(fileURL.path) — creating clipboard item")
+                    #endif
+                    let item = ClipboardItem(type: .image, text: nil, imageFilename: nil, displayName: display, originalImagePath: fileURL.path, date: Date(), pinned: false)
+                    ClipboardStorage.shared.add(item, image: image)
+                    return
+                } else {
+                    NSLog("Failed to create NSImage from file URL: \(fileURL.path)")
+                }
+            }
+        }
+
+        // Check for image data (clipboard image contents)
         let imagePasteboardTypes: [NSPasteboard.PasteboardType] = [
             .tiff,
             NSPasteboard.PasteboardType(UTType.png.identifier),

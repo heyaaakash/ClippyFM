@@ -52,7 +52,9 @@ struct ImageMetadataView: View {
                 return formatter.string(fromByteCount: fileSize.int64Value)
             }
         } catch {
+            #if DEBUG
             print("Error getting file size: \(error)")
+            #endif
         }
         return "N/A"
     }

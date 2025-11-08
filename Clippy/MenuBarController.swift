@@ -13,6 +13,15 @@ final class MenuBarController: NSObject {
 
         configureStatusItem()
         configurePopover()
+
+        // Listen for requests from views to close the popover/window
+    NotificationCenter.default.addObserver(self, selector: #selector(handleCloseRequest), name: .clippyFMShouldClosePopover, object: nil)
+    }
+
+    @objc private func handleCloseRequest() {
+        if popover.isShown {
+            popover.performClose(nil)
+        }
     }
 
     private func configureStatusItem() {
@@ -44,9 +53,9 @@ final class MenuBarController: NSObject {
     private func showContextMenu() {
         let menu = NSMenu()
         
-        menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(showPreferences), keyEquivalent: ","))
+    menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(showPreferences), keyEquivalent: ","))
         menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "Quit Clippy", action: #selector(quitApp), keyEquivalent: "q"))
+    menu.addItem(NSMenuItem(title: "Quit ClippyFM", action: #selector(quitApp), keyEquivalent: "q"))
         
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
@@ -67,7 +76,7 @@ final class MenuBarController: NSObject {
             backing: .buffered,
             defer: false
         )
-        window.title = "Clippy Preferences"
+    window.title = "ClippyFM Preferences"
         window.center()
         window.contentView = NSHostingView(rootView: PreferencesView())
         window.isReleasedWhenClosed = false
@@ -86,7 +95,7 @@ final class MenuBarController: NSObject {
     popover.behavior = .transient
     popover.animates = true
     // Use a narrower popover width to match requested smaller window size
-    popover.contentSize = NSSize(width: 350, height: 700)
+    popover.contentSize = NSSize(width: 380, height: 700)
         popover.contentViewController = NSHostingController(rootView: 
             ZStack {
                 ContentView()

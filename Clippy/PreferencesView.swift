@@ -20,7 +20,7 @@ struct PreferencesView: View {
                         // Cards stack — compact, consistent spacing
                         VStack(spacing: 12) {
                             PreferenceCard {
-                                PreferenceRow(icon: "keyboard", title: "Hotkey", subtitle: "Keyboard shortcut to open/paste from Clippy") {
+                                PreferenceRow(icon: "keyboard", title: "Hotkey", subtitle: "Keyboard shortcut to open/paste from ClippyFM") {
                                     HotkeyRecorderButton(isRecording: $isRecordingHotkey, currentHotkey: formattedHotkey(), onRecord: { keyCode, modifiers in
                                         withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
                                             preferences.hotkeyKeyCode = keyCode
@@ -49,7 +49,7 @@ struct PreferencesView: View {
                             }
 
                             PreferenceCard {
-                                PreferenceRow(icon: "list.number", title: "Maximum clipboard items", subtitle: "How many items Clippy keeps in history") {
+                                PreferenceRow(icon: "list.number", title: "Maximum clipboard items", subtitle: "How many items ClippyFM keeps in history") {
                                     // Segmented control for quick presets
                                     Picker("Max items", selection: $preferences.maxItems) {
                                         Text("10").tag(10)
@@ -66,7 +66,7 @@ struct PreferencesView: View {
                             }
 
                             PreferenceCard {
-                                PreferenceRow(icon: "arrowtriangle.right.circle.fill", title: "Start at login", subtitle: "Launch Clippy automatically when you log in") {
+                                PreferenceRow(icon: "arrowtriangle.right.circle.fill", title: "Start at login", subtitle: "Launch ClippyFM automatically when you log in") {
                                     Toggle("", isOn: $preferences.startAtLogin)
                                         .toggleStyle(.switch)
                                         .labelsHidden()
@@ -156,7 +156,7 @@ struct PreferencesView: View {
             Button("Open Settings") { openAccessibilityPreferences() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("To auto-paste into the front app Clippy needs Accessibility permission. Open System Settings → Privacy & Security → Accessibility to grant it.")
+            Text("To auto-paste into the front app ClippyFM needs Accessibility permission. Open System Settings → Privacy & Security → Accessibility to grant it.")
         }
     }
 
@@ -167,7 +167,7 @@ struct PreferencesView: View {
                 Text("Preferences")
                     .font(.title3.bold())
 
-                Text("Configure Clippy — shortcuts and behavior")
+                Text("Configure ClippyFM — shortcuts and behavior")
                     .font(.callout)
                     .foregroundColor(.secondary)
             }

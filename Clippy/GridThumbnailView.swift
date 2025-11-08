@@ -64,7 +64,7 @@ struct GridThumbnailView: View {
 final class GridThumbnailCache {
     static let shared = GridThumbnailCache()
     private let cache = NSCache<NSString, NSImage>()
-    private let queue = DispatchQueue(label: "com.clippy.grid-thumbnail", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.clippyfm.grid-thumbnail", qos: .userInitiated)
 
     func thumbnail(for item: ClipboardItem, size: CGSize, completion: @escaping (NSImage?) -> Void) {
         let key = cacheKey(for: item, size: size)

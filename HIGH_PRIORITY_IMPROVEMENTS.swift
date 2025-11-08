@@ -2,7 +2,7 @@
 
 /**
  ════════════════════════════════════════════════════════════════════════════════
- CLIPPY: HIGH-PRIORITY IMPROVEMENTS IMPLEMENTATION SUMMARY
+ CLIPPYFM: HIGH-PRIORITY IMPROVEMENTS IMPLEMENTATION SUMMARY
  ════════════════════════════════════════════════════════════════════════════════
  
  PROJECT: Clipboard Manager for macOS
@@ -40,7 +40,7 @@
     - Instant state update
  
  ✅ ESCAPE KEY CLOSES APP
-    - Press Escape to immediately close the Clippy window
+   - Press Escape to immediately close the ClippyFM window
     - Non-intrusive way to exit without using mouse
     - Overrides default search clearing behavior
     - Implementation: ContentView.swift (.onKeyPress(.escape))
