@@ -15,17 +15,17 @@ ClippyFM is a modern, keyboard-first clipboard manager for macOS, designed for s
    ```sh
    git clone <your-repo-url>
    ```
-2. Open `Clippy.xcodeproj` in Xcode.
+2. Open `ClippyFM.xcodeproj` in Xcode.
 3. Build and run the project on macOS.
 
 ## Documentation
 All documentation is available in the `docs/` folder in Markdown format.
 
 ## Folder Structure
-- `Clippy/` - Source code
+- `ClippyFM/` - Source code
 - `docs/` - Project documentation
 - `build/` - Build artifacts (ignored by git)
-- `Clippy.xcodeproj/` - Xcode project files
+- `ClippyFM.xcodeproj/` - Xcode project files
 
 ## Contributing
 Contributions are welcome! Please open issues or submit pull requests for improvements.

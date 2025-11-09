@@ -82,7 +82,7 @@ PROJECT_FILE_MAP = """
 │  │  ├─ Status: ✅ Functional, tested
 │  │  └─ Lines modified: ~10
 │  │
-│  ├─ ✔️ ClippyApp.swift (unchanged)
+│  ├─ ✔️ ClippyFMApp.swift (unchanged)
 │  ├─ ✔️ PreferencesView.swift (unchanged)
 │  ├─ ✔️ ClipboardMonitor.swift (unchanged)
 │  ├─ ✔️ ClipboardStorage.swift (unchanged)

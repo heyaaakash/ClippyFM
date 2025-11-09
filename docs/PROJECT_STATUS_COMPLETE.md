@@ -122,7 +122,7 @@
  ├─ EmptyStateView.swift (~60 lines added/replaced)
  ├─ MenuBarController.swift (~10 lines added)
  ├─ PreferencesView.swift (unchanged)
- └─ ClippyApp.swift (unchanged)
+ └─ ClippyFMApp.swift (unchanged)
  
  DOCUMENTATION CREATED: 3
  ├─ HIGH_PRIORITY_IMPROVEMENTS.swift (comprehensive guide)

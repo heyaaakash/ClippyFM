@@ -1,5 +1,5 @@
 //
-//  ClippyApp.swift
+//  ClippyFMApp.swift
 //  ClippyFM
 //
 //  Created by Aakash Rohilla on 07/11/25.
@@ -9,7 +9,7 @@ import AppKit
 import SwiftUI
 
 @main
-struct ClippyApp: App {
+struct ClippyFMApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
