@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/aakash/Documents/macApps/Clippy/build/Build/Products/Release/ClippyFM.app/Contents/MacOS/ClippyFM'
+relocations:     []
+...

@@ -26,8 +26,14 @@ final class MenuBarController: NSObject {
 
     private func configureStatusItem() {
         guard let button = statusItem.button else { return }
-
-        button.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Clipboard History")
+        // Use an asset catalog image if available so we can provide a custom status bar icon.
+        if let img = NSImage(named: "StatusBarIcon") {
+            img.isTemplate = true // let macOS tint it for light/dark
+            button.image = img
+        } else {
+            // fallback to the SF Symbol used previously
+            button.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Clipboard History")
+        }
         button.target = self
         button.action = #selector(togglePopover(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])

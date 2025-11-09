@@ -1,0 +1,156 @@
+{
+  "" : {
+    "const-values" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyFM-primary.swiftconstvalues",
+    "dependencies" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyFM-primary.d",
+    "diagnostics" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyFM-primary.dia",
+    "emit-module-dependencies" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyFM-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyFM-primary-emit-module.dia",
+    "pch" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyFM-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyFM-primary.swiftdeps"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ActionButton.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ActionButton.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ActionButton.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ActionButton.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ActionMenu.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ActionMenu.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ActionMenu.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ActionMenu.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ClipboardItem.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardItem.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardItem.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardItem.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ClipboardItemRow.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardItemRow.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardItemRow.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardItemRow.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ClipboardListView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardListView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardListView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardListView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ClipboardMainView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardMainView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardMainView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardMainView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ClipboardMonitor.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardMonitor.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardMonitor.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardMonitor.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ClipboardStorage.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardStorage.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardStorage.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardStorage.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ClipboardTileView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardTileView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardTileView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClipboardTileView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ClippyApp.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyApp.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyApp.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ClippyApp.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ContentView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ContentView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ContentView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ContentView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/EmptyStateView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/EmptyStateView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/EmptyStateView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/EmptyStateView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/GlobalHotKey.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GlobalHotKey.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GlobalHotKey.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GlobalHotKey.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/GridThumbnailView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GridThumbnailView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GridThumbnailView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GridThumbnailView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/GridView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GridView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GridView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GridView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ImageMetadataView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ImageMetadataView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ImageMetadataView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ImageMetadataView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/KeyboardHintsView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/KeyboardHintsView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/KeyboardHintsView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/KeyboardHintsView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/MenuBarController.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/MenuBarController.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/MenuBarController.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/MenuBarController.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/Notifications.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/Notifications.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/Notifications.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/Notifications.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/Preferences.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/Preferences.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/Preferences.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/Preferences.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/PreferencesView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/PreferencesView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/PreferencesView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/PreferencesView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/PreviewHelper.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/PreviewHelper.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/PreviewHelper.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/PreviewHelper.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/QuickSelectView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/QuickSelectView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/QuickSelectView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/QuickSelectView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/QuickSelectViewModel.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/QuickSelectViewModel.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/QuickSelectViewModel.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/QuickSelectViewModel.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/SearchBar.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/SearchBar.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/SearchBar.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/SearchBar.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ThumbnailView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ThumbnailView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ThumbnailView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ThumbnailView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/ToastView.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ToastView.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ToastView.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/ToastView.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/Clippy/UITheme.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/UITheme.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/UITheme.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/UITheme.o"
+  },
+  "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/DerivedSources/GeneratedAssetSymbols.swift" : {
+    "index-unit-output-path" : "/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "llvm-bc" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GeneratedAssetSymbols.bc",
+    "object" : "/Users/aakash/Documents/macApps/Clippy/build/Build/Intermediates.noindex/Clippy.build/Release/ClippyFM.build/Objects-normal/arm64/GeneratedAssetSymbols.o"
+  }
+}

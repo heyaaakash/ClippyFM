@@ -1,0 +1,24 @@
+{
+  "source": "/Users/aakash/Documents/macApps/Clippy/Clippy/GridView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Close",
+        "location": {
+          "startingColumn": 23,
+          "startingLine": 281
+        }
+      },
+      {
+        "comment": "",
+        "key": "Close preview",
+        "location": {
+          "startingColumn": 37,
+          "startingLine": 282
+        }
+      }
+    ]
+  },
+  "version": 1
+}

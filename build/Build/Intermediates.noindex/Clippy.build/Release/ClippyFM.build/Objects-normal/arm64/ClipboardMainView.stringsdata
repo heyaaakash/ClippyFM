@@ -1,0 +1,24 @@
+{
+  "source": "/Users/aakash/Documents/macApps/Clippy/Clippy/ClipboardMainView.swift",
+  "tables": {
+    "Localizable": [
+      {
+        "comment": "",
+        "key": "Pinned",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 151
+        }
+      },
+      {
+        "comment": "",
+        "key": "Recent",
+        "location": {
+          "startingColumn": 26,
+          "startingLine": 180
+        }
+      }
+    ]
+  },
+  "version": 1
+}
