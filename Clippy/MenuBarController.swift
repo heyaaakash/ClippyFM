@@ -57,15 +57,20 @@ final class MenuBarController: NSObject {
     }
     
     private func showContextMenu() {
+        guard let button = statusItem.button else { return }
+
         let menu = NSMenu()
-        
-    menu.addItem(NSMenuItem(title: "Preferences...", action: #selector(showPreferences), keyEquivalent: ","))
-        menu.addItem(NSMenuItem.separator())
-    menu.addItem(NSMenuItem(title: "Quit ClippyFM", action: #selector(quitApp), keyEquivalent: "q"))
-        
-        statusItem.menu = menu
-        statusItem.button?.performClick(nil)
-        statusItem.menu = nil
+
+    let prefsItem = NSMenuItem(title: "Preferences…", action: #selector(showPreferences), keyEquivalent: ",")
+        prefsItem.target = self
+        menu.addItem(prefsItem)
+
+    let quitItem = NSMenuItem(title: "Quit ClippyFM", action: #selector(quitApp), keyEquivalent: "q")
+        quitItem.target = self
+        menu.addItem(quitItem)
+
+        // Show the menu anchored to the status item button (works for right-clicks reliably)
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height), in: button)
     }
     
     @objc

@@ -93,7 +93,22 @@ class Preferences: ObservableObject {
         let loadedAutoPaste = defaults.bool(forKey: Keys.autoPaste)
         
         let loadedMaxItems = defaults.integer(forKey: Keys.maxItems)
-        let finalMaxItems = loadedMaxItems == 0 ? 15 : loadedMaxItems
+        // Allowed presets for max items. Keep in sync with PreferencesView picker.
+        let allowedMaxItems = [30, 60, 90]
+
+        var finalMaxItems: Int
+        var shouldPersistMaxItems = false
+
+        if loadedMaxItems == 0 {
+            finalMaxItems = 60
+            shouldPersistMaxItems = true
+        } else if !allowedMaxItems.contains(loadedMaxItems) {
+            // If an existing saved value is outside the allowed presets, migrate to the default (60).
+            finalMaxItems = 60
+            shouldPersistMaxItems = true
+        } else {
+            finalMaxItems = loadedMaxItems
+        }
         
         let loadedStartAtLogin = defaults.bool(forKey: Keys.startAtLogin)
         
@@ -126,8 +141,11 @@ class Preferences: ObservableObject {
         }
         
         // Set default for maxItems if it was 0
-        if loadedMaxItems == 0 {
-            defaults.set(15, forKey: Keys.maxItems)
+        if shouldPersistMaxItems {
+            // Persisting asynchronously to avoid publishing changes during SwiftUI view updates
+            DispatchQueue.main.async {
+                self.defaults.set(finalMaxItems, forKey: Keys.maxItems)
+            }
         }
         
         // Setup Combine subscriptions to save changes automatically
