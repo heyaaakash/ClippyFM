@@ -1,0 +1,32 @@
+# macOS/Swift/Xcode project .gitignore
+# Build and intermediate files
+build/
+DerivedData/
+*.xcuserdatad/
+*.xcworkspace/
+*.xcodeproj/
+*.xcassets/
+*.DS_Store
+# Swift Package Manager
+.build/
+# CocoaPods
+Pods/
+# Carthage
+Carthage/Build/
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+# Other
+*.log
+*.swp
+*.tmp
+*.lock
+# User-specific
+*.swp
+*.swo
+.idea/
+.vscode/
+# Documentation
+# Keep docs/ in repository (do not ignore)

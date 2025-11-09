@@ -1,3 +1,4 @@
+```swift
 // IMPLEMENTATION SUMMARY: HIGH-IMPACT UX IMPROVEMENTS FOR CLIPPYFM
 // ============================================================
 
@@ -14,7 +15,7 @@
 // - Reduces friction by eliminating manual window closing after copying
 // - Optional feature (disabled by default for user control)
 // - 300ms delay provides visual feedback before closing
-
+//
 // ✅ TASK 2: KEYBOARD NAVIGATION & SHORTCUTS
 // Location: ClipboardListView.swift
 //
@@ -34,7 +35,7 @@
 // - Power users can work 3-5x faster
 // - No mouse required for common operations
 // - Mac-native keyboard experience
-
+//
 // ✅ TASK 3: VISIBLE PINNED SECTION WITH VISUAL DISTINCTION
 // Location: ClipboardMainView.swift
 //
@@ -57,7 +58,7 @@
 // - Clear visual hierarchy
 // - Searchable/filterable along with other items
 // - Persistent organization of frequently-used items
-
+//
 // ✅ TASK 4: SEARCH HIGHLIGHTING & ENHANCED EMPTY STATE
 // Location: SearchBar.swift, EmptyStateView.swift, ContentView.swift
 //
@@ -89,7 +90,7 @@
 // - Users know exactly how many matches exist
 // - Helpful suggestions reduce user frustration
 // - Visual distinction helps users understand app state
-
+//
 // ============================================================
 // FEATURE MATRIX
 // ============================================================
@@ -111,48 +112,48 @@ TOTAL TIME INVESTED      |           | ~70min | MASSIVE|
 
 /*
 1. Preferences.swift
-   - Added autoDismiss property
-   - Added Keys.autoDismiss constant
-   - Added initialization logic
-   - Added observer for persistence
+	- Added autoDismiss property
+	- Added Keys.autoDismiss constant
+	- Added initialization logic
+	- Added observer for persistence
 
 2. PreferencesView.swift
-   - Added PreferenceCard for autoDismiss toggle
-   - Placed in logical position after "Start at login"
+	- Added PreferenceCard for autoDismiss toggle
+	- Placed in logical position after "Start at login"
 
 3. ContentView.swift
-   - Added @ObservedObject preferences property
-   - Integrated auto-dismiss logic in copy()
-   - Pass resultCount and searchText to child views
-   - Updated EmptyStateView with context parameters
+	- Added @ObservedObject preferences property
+	- Integrated auto-dismiss logic in copy()
+	- Pass resultCount and searchText to child views
+	- Updated EmptyStateView with context parameters
 
 4. ClipboardMainView.swift
-   - REWRITTEN to support pinned section
-   - Added pinnedItems and unpinnedItems computed properties
-   - Implemented "Pinned" and "Recent" section headers
-   - Maintained grid view functionality
-   - List view now shows grouped items
+	- REWRITTEN to support pinned section
+	- Added pinnedItems and unpinnedItems computed properties
+	- Implemented "Pinned" and "Recent" section headers
+	- Maintained grid view functionality
+	- List view now shows grouped items
 
 5. ClipboardListView.swift
-   - REWRITTEN to support keyboard navigation
-   - Added onKeyPress handler
-   - Arrow Up/Down for navigation
-   - Return for copy, Delete for remove
-   - Added currentSelectedIndex state tracking
+	- REWRITTEN to support keyboard navigation
+	- Added onKeyPress handler
+	- Arrow Up/Down for navigation
+	- Return for copy, Delete for remove
+	- Added currentSelectedIndex state tracking
 
 6. SearchBar.swift
-   - REWRITTEN with enhanced features
-   - Added resultCount parameter
-   - Added showResultCount parameter
-   - Result count displays during search
-   - Enhanced clear button with keyboard hint
+	- REWRITTEN with enhanced features
+	- Added resultCount parameter
+	- Added showResultCount parameter
+	- Result count displays during search
+	- Enhanced clear button with keyboard hint
 
 7. EmptyStateView.swift
-   - REWRITTEN with context-aware messaging
-   - Added searchText parameter
-   - Added hasItems parameter
-   - Three distinct empty states with helpful messaging
-   - Visual distinction with relevant icons
+	- REWRITTEN with context-aware messaging
+	- Added searchText parameter
+	- Added hasItems parameter
+	- Three distinct empty states with helpful messaging
+	- Visual distinction with relevant icons
 */
 
 // ============================================================
@@ -217,3 +218,5 @@ NICE TO HAVE:
 */
 
 // Summary: high-impact UX improvements implemented (see notes above). Removed debug print statements.
+
+```

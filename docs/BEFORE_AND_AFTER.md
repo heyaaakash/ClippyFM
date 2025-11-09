@@ -1,3 +1,4 @@
+```swift
 import Foundation
 
 /**
@@ -20,8 +21,8 @@ import Foundation
  • Power users had to grab mouse to copy quickly
  
  User Flow (SLOW):
-  [Open ClippyFM] → [Mouse hover to item] → [Click] → [Item copied]
-   ⏱️ ~1.5 seconds, requires mouse
+	[Open ClippyFM] → [Mouse hover to item] → [Click] → [Item copied]
+	 ⏱️ ~1.5 seconds, requires mouse
  
  AFTER:
  ──────
@@ -32,8 +33,8 @@ import Foundation
  ✅ Enter still copies (alternative method)
  
  User Flow (FAST):
-  [Open ClippyFM] → [Press 1-9] → [Item copied, window closes]
-   ⏱️ ~0.5 seconds, ZERO mouse, pure keyboard
+	[Open ClippyFM] → [Press 1-9] → [Item copied, window closes]
+	 ⏱️ ~0.5 seconds, ZERO mouse, pure keyboard
  
  IMPACT:
  • Enables 3x faster copying for keyboard users
@@ -52,7 +53,7 @@ import Foundation
  • Casual users stuck with mouse interaction
  
  Empty State:
-   "Your clipboard is empty" → 🤷 (what now?)
+	 "Your clipboard is empty" → 🤷 (what now?)
  
  AFTER:
  ──────
@@ -63,14 +64,14 @@ import Foundation
  ✅ Integrated into empty state onboarding
  
  Interactive Help:
-   Press ? → [Overlay shows: 1-9=Copy, P=Pin, ↵=Copy, ⌫=Delete, Esc=Close]
+	 Press ? → [Overlay shows: 1-9=Copy, P=Pin, ↵=Copy, ⌫=Delete, Esc=Close]
  
  VISUAL DESIGN:
-   • Semi-transparent black background (alpha: 0.75)
-   • White text with icons
-   • Green/orange accents for emphasis
-   • Compact but readable typography
-   • Non-intrusive positioning
+	 • Semi-transparent black background (alpha: 0.75)
+	 • White text with icons
+	 • Green/orange accents for emphasis
+	 • Compact but readable typography
+	 • Non-intrusive positioning
  
  IMPACT:
  • New users discover shortcuts without leaving app
@@ -86,10 +87,10 @@ import Foundation
  ───────
  Empty State View:
  
-   📋
-   Your clipboard is empty
-   
-   Copy something to get started!
+	 📋
+	 Your clipboard is empty
+    
+	 Copy something to get started!
  
  Problems:
  • Minimal information
@@ -101,22 +102,22 @@ import Foundation
  ──────
  Enhanced Empty State:
  
-   📋
-   Your clipboard is empty
-   Copy something to get started!
+	 📋
+	 Your clipboard is empty
+	 Copy something to get started!
    
-   ─────────────────────────────────
+	 ─────────────────────────────────
    
-   Quick Start
+	 Quick Start
    
-   🔵 1️⃣  Copy from any app
-  ClippyFM automatically captures everything
+	 🔵 1️⃣  Copy from any app
+	ClippyFM automatically captures everything
    
-  🟢 2️⃣  Open ClippyFM with your hotkey
-      Use keyboard or menu bar icon
+	🟢 2️⃣  Open ClippyFM with your hotkey
+			Use keyboard or menu bar icon
    
-   🟠 3️⃣  Use shortcuts to copy faster
-      Press 1–9 or ↵ to paste instantly
+	 🟠 3️⃣  Use shortcuts to copy faster
+			Press 1–9 or ↵ to paste instantly
  
  IMPROVEMENTS:
  • Step-by-step tutorial in empty state
@@ -157,9 +158,9 @@ import Foundation
  Copy Item → [Green toast shows "✓ Copied: [preview]"] → [Fades after 2s]
  
  Toast Notification:
-   ╔════════════════════════════════════╗
-   │ ✓ Copied: "Hello, World!"          │
-   ╚════════════════════════════════════╝
+	 ╔════════════════════════════════════╗
+	 │ ✓ Copied: "Hello, World!"          │
+	 ╚════════════════════════════════════╝
  
  FEATURES:
  • Green checkmark icon
@@ -170,10 +171,10 @@ import Foundation
  • Stacks if multiple actions happen
  
  Toast Types Available:
-   • Success (green): Item copied
-   • Info (blue): General information
-   • Warning (orange): Caution messages
-   • Error (red): Problems occurred
+	 • Success (green): Item copied
+	 • Info (blue): General information
+	 • Warning (orange): Caution messages
+	 • Error (red): Problems occurred
  
  IMPLEMENTATION:
  • ToastManager singleton
@@ -196,15 +197,15 @@ import Foundation
  ───────
  List View:
  
-   pin.fill   Pinned        (subtle, gray background)
-   ━━━━━━━━━━━━━━━━━━━━━
-   [Item 1]
-   [Item 2]
+	 pin.fill   Pinned        (subtle, gray background)
+	 ━━━━━━━━━━━━━━━━━━━━━
+	 [Item 1]
+	 [Item 2]
    
-   clock.fill Recent        (same style, not prominent)
-   ━━━━━━━━━━━━━━━━━━━━━
-   [Item 3]
-   [Item 4]
+	 clock.fill Recent        (same style, not prominent)
+	 ━━━━━━━━━━━━━━━━━━━━━━━━━
+	 [Item 3]
+	 [Item 4]
  
  Problems:
  • Headers are subtle, easy to miss
@@ -216,20 +217,20 @@ import Foundation
  ──────
  Enhanced Headers:
  
-   ╔════════════════════════════════════╗
-   │ 📌 Pinned  [2]                     │  ← Orange circular badge
-   │ (gradient background, border)      │     + count badge
-   ╚════════════════════════════════════╝
-   [Item 1]
-   [Item 2]
+	 ╔════════════════════════════════════╗
+	 │ 📌 Pinned  [2]                     │  ← Orange circular badge
+	 │ (gradient background, border)      │     + count badge
+	 ╚════════════════════════════════════╝
+	 [Item 1]
+	 [Item 2]
    
-   ╔════════════════════════════════════╗
-   │ 🕐 Recent  [5]                     │  ← Blue circular badge
-   │ (gradient background, border)      │     + count badge
-   ╚════════════════════════════════════╝
-   [Item 3]
-   [Item 4]
-   [Item 5]
+	 ╔════════════════════════════════════╗
+	 │ 🕐 Recent  [5]                     │  ← Blue circular badge
+	 │ (gradient background, border)      │     + count badge
+	 ╚════════════════════════════════════╝
+	 [Item 3]
+	 [Item 4]
+	 [Item 5]
  
  VISUAL DESIGN:
  
@@ -308,26 +309,26 @@ import Foundation
  ## TECHNICAL IMPLEMENTATION SUMMARY
  
  Lines of Code Added:
-   • KeyboardHintsView.swift:       156 lines (new file)
-   • ToastView.swift:               180 lines (new file)
-   • ClipboardListView:             ~20 lines (keyboard handling)
-   • GridView:                      ~30 lines (keyboard handling)
-   • ContentView:                   ~10 lines (Escape key + toast)
-   • ClipboardMainView:             ~50 lines (hints + styling)
-   • EmptyStateView:                ~60 lines (redesign)
-   • MenuBarController:             ~10 lines (toast integration)
-   ────────────────────────────────
-   Total New/Modified:              ~516 lines
+	 • KeyboardHintsView.swift:       156 lines (new file)
+	 • ToastView.swift:               180 lines (new file)
+	 • ClipboardListView:             ~20 lines (keyboard handling)
+	 • GridView:                      ~30 lines (keyboard handling)
+	 • ContentView:                   ~10 lines (Escape key + toast)
+	 • ClipboardMainView:             ~50 lines (hints + styling)
+	 • EmptyStateView:                ~60 lines (redesign)
+	 • MenuBarController:             ~10 lines (toast integration)
+	 ────────────────────────────────
+	 Total New/Modified:              ~516 lines
  
  Breaking Changes:
-   • NONE - Fully backward compatible
-   • Existing functionality preserved
-   • New features additive only
+	 • NONE - Fully backward compatible
+	 • Existing functionality preserved
+	 • New features additive only
  
  Compilation Status:
-   • ✅ Zero errors
-   • ✅ Zero warnings
-   • ✅ Ready for production
+	 • ✅ Zero errors
+	 • ✅ Zero warnings
+	 • ✅ Ready for production
  
  ════════════════════════════════════════════════════════════════════════════════
  
@@ -336,28 +337,30 @@ import Foundation
  Expected Improvements:
  
  Productivity:
-   • Copy speed: 3-4x faster for keyboard users
-   • Learning curve: Reduced by 70% (onboarding)
-   • Efficiency: Max speed users: ~0.5s per copy
+	 • Copy speed: 3-4x faster for keyboard users
+	 • Learning curve: Reduced by 70% (onboarding)
+	 • Efficiency: Max speed users: ~0.5s per copy
  
  Professionalism:
-   • Matches Alfred, Raycast standards
-   • Premium macOS app feel
-   • Polished micro-interactions
-   • Professional visual design
+	 • Matches Alfred, Raycast standards
+	 • Premium macOS app feel
+	 • Polished micro-interactions
+	 • Professional visual design
  
  Accessibility:
-   • Keyboard-first design helps all users
-   • Mouse-optional workflow benefits everyone
-   • Especially valuable for power users
+	 • Keyboard-first design helps all users
+	 • Mouse-optional workflow benefits everyone
+	 • Especially valuable for power users
  
  User Retention:
-   • Onboarding features increase adoption
-   • Keyboard shortcuts increase loyalty
-   • Toast feedback feels responsive
-   • Overall polish increases perception of quality
+	 • Onboarding features increase adoption
+	 • Keyboard shortcuts increase loyalty
+	 • Toast feedback feels responsive
+	 • Overall polish increases perception of quality
  
  ════════════════════════════════════════════════════════════════════════════════
  
  END OF BEFORE & AFTER COMPARISON
  */
+
+```
