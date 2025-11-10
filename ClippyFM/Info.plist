@@ -14,5 +14,7 @@
     <string>$(MARKETING_VERSION)</string>
     <key>LSApplicationCategoryType</key>
     <string>public.utilities</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>15.0</string>
 </dict>
 </plist>
