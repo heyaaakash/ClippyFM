@@ -26,13 +26,29 @@ final class MenuBarController: NSObject {
 
     private func configureStatusItem() {
         guard let button = statusItem.button else { return }
-        // Use an asset catalog image if available so we can provide a custom status bar icon.
+        // Prefer an asset catalog image named "StatusBarIcon" so the icon can be customized
+        // in the asset catalog. If that's missing (common in local builds where assets
+        // live under `AssetsSrc/`), try a few sensible fallbacks so the status bar icon
+        // actually appears for users running the app from source.
         if let img = NSImage(named: "StatusBarIcon") {
             img.isTemplate = true // let macOS tint it for light/dark
             button.image = img
+            NSLog("MenuBarController: Using asset named 'StatusBarIcon' for status item")
+        } else if let bundleURL = Bundle.main.url(forResource: "status_icon", withExtension: "png", subdirectory: "AssetsSrc"),
+                  let img = NSImage(contentsOf: bundleURL) {
+            // If loading a PNG from the project resources, mark as template so it tints
+            img.isTemplate = true
+            button.image = img
+            NSLog("MenuBarController: Loaded 'AssetsSrc/status_icon.png' for status item")
+        } else if let img = NSImage(named: "status_icon") {
+            // Try a plain-name lookup (in case resources were added differently)
+            img.isTemplate = true
+            button.image = img
+            NSLog("MenuBarController: Using bundled image named 'status_icon' for status item")
         } else {
-            // fallback to the SF Symbol used previously
+            // Final fallback to an SF Symbol which should always be available on newer macOS
             button.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Clipboard History")
+            NSLog("MenuBarController: Falling back to SF Symbol for status item")
         }
         button.target = self
         button.action = #selector(togglePopover(_:))

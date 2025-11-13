@@ -5,7 +5,6 @@ DerivedData/
 *.xcuserdatad/
 *.xcworkspace/
 *.xcodeproj/
-*.xcassets/
 *.DS_Store
 # Swift Package Manager
 .build/
