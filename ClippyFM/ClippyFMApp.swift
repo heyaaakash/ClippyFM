@@ -24,6 +24,7 @@ struct ClippyFMApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menuBarController: MenuBarController?
+    private var globalHotKey: GlobalHotKey?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !isRunningInPreviewsOrPlaygrounds() else { return }
@@ -34,10 +35,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SoundPlayer.preload()
         
         menuBarController = MenuBarController()
+        // Register global hotkey to show clipboard manager
+        globalHotKey = GlobalHotKey { [weak self] in
+            DispatchQueue.main.async {
+                self?.menuBarController?.togglePopover(nil)
+            }
+        }
+        globalHotKey?.registerHotKey()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
         menuBarController = nil
+        globalHotKey?.unregisterHotKey()
+        globalHotKey = nil
     }
 
     // Swap the menu bar popover for a persistent window here if you ever need a

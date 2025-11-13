@@ -40,15 +40,19 @@ final class MenuBarController: NSObject {
     }
 
     @objc
-    private func togglePopover(_ sender: Any?) {
+    func togglePopover(_ sender: Any?) {
         guard let button = statusItem.button else { return }
-        
+
+        // Always bring app to front for instant response
+        NSApp.activate(ignoringOtherApps: true)
+
         // Check for right-click
         if let event = NSApp.currentEvent, event.type == .rightMouseUp {
             showContextMenu()
             return
         }
 
+        // Robust toggle: instant open/close, no redundant calls
         if popover.isShown {
             popover.performClose(sender)
         } else {
