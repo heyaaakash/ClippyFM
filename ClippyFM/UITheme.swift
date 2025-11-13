@@ -12,19 +12,29 @@ enum UITheme {
 struct CardStyle: ViewModifier {
     var isSelected: Bool = false
     var interactive: Bool = false
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
+        let fillColor: Color = {
+            // Slightly darker card fill when in dark mode to improve contrast
+            if colorScheme == .dark {
+                return Color.black.opacity(0.32)
+            } else {
+                return Color.white.opacity(0.5)
+            }
+        }()
+
         content
             .background(
                 RoundedRectangle(cornerRadius: UITheme.cornerRadius, style: .continuous)
-                    .fill(Color.white.opacity(0.5))
+                    .fill(fillColor)
                     .overlay(
                         RoundedRectangle(cornerRadius: UITheme.cornerRadius, style: .continuous)
                             .stroke(isSelected ? Color.accentColor : UITheme.borderColor, lineWidth: isSelected ? 1.5 : UITheme.borderWidth)
                     )
                     .background(
                         RoundedRectangle(cornerRadius: UITheme.cornerRadius, style: .continuous)
-                            .fill(interactive ? Color.primary.opacity(0.1) : Color.clear)
+                            .fill(interactive ? (colorScheme == .dark ? Color.white.opacity(0.02) : Color.primary.opacity(0.1)) : Color.clear)
                     )
             )
             .cornerRadius(UITheme.cornerRadius)

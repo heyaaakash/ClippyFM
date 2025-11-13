@@ -316,6 +316,10 @@ struct ContentView: View {
 
     // MARK: - Preferences window
     private func showPreferencesWindow() {
+        // Ask the popover to close first so the preferences window can appear
+        // with focus and without the popover overlapping it.
+        NotificationCenter.default.post(name: .clippyFMShouldClosePopover, object: nil)
+
         if let window = preferencesWindow {
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
@@ -328,7 +332,7 @@ struct ContentView: View {
             backing: .buffered,
             defer: false
         )
-    window.title = "ClippyFM Preferences"
+        window.title = "ClippyFM Preferences"
         window.center()
         window.contentView = NSHostingView(rootView: PreferencesView())
         window.isReleasedWhenClosed = false

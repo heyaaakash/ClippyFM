@@ -16,15 +16,26 @@ struct ClippyFMApp: App {
         WindowGroup {
             EmptyView()
         }
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Preferences…") {
+                    NotificationCenter.default.post(name: .clippyFMShouldShowPreferences, object: nil)
+                }
+                .keyboardShortcut(",", modifiers: .command)
+            }
+        }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 0, height: 0)
         .windowResizability(.contentSize)
     }
 }
 
+import Combine
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menuBarController: MenuBarController?
     private var globalHotKey: GlobalHotKey?
+    private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !isRunningInPreviewsOrPlaygrounds() else { return }
@@ -42,6 +53,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         globalHotKey?.registerHotKey()
+        // Re-register global hotkey if user updates hotkey in preferences
+        Preferences.shared.$hotkeyKeyCode
+            .combineLatest(Preferences.shared.$hotkeyModifiers)
+            .sink { [weak self] _, _ in
+                self?.globalHotKey?.registerHotKey()
+            }
+            .store(in: &cancellables)
     }
 
     func applicationWillTerminate(_ notification: Notification) {
