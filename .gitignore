@@ -2,10 +2,6 @@
 # Build and intermediate files
 build/
 DerivedData/
-*.xcuserdatad/
-*.xcworkspace/
-*.xcodeproj/
-*.DS_Store
 # Swift Package Manager
 .build/
 # CocoaPods
@@ -22,10 +18,3 @@ fastlane/test_output/
 *.swp
 *.tmp
 *.lock
-# User-specific
-*.swp
-*.swo
-.idea/
-.vscode/
-# Documentation
-# Keep docs/ in repository (do not ignore)
