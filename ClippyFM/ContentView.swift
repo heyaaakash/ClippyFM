@@ -30,11 +30,15 @@ struct ContentView: View {
                 return items.filter { $0.type == .text }
             case .images:
                 return items.filter { $0.type == .image }
+            case .files:
+                return items.filter { $0.type == .text && ($0.text?.hasPrefix("file://") ?? false) }
             case .links:
                 return items.filter { item in
                     guard item.type == .text, let txt = item.text else { return false }
                     return Self.containsLink(in: txt)
                 }
+            case .pinned:
+                return items.filter { $0.pinned }
             }
         }()
 
@@ -59,7 +63,9 @@ struct ContentView: View {
         case all = "All"
         case text = "Text"
         case images = "Images"
+        case files = "Files"
         case links = "Links"
+        case pinned = "Pinned"
     }
 
     private static func containsLink(in text: String) -> Bool {
@@ -244,7 +250,9 @@ struct ContentView: View {
 
         // Auto-dismiss after copy if enabled
         if preferences.autoDismiss {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            // Close almost immediately for "instant" feel, but allow a tiny delay
+            // so the UI has a chance to register the click visually.
+            DispatchQueue.main.asyncAfter(deadline: .now()) {
                 if let window = NSApp.keyWindow {
                     window.close()
                 }

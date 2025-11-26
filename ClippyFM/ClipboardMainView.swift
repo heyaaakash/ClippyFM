@@ -30,16 +30,9 @@ struct ClipboardMainView: View {
         self._isGridView = isGridView
     }
 
-    private var pinnedItems: [ClipboardItem] { items.filter { $0.pinned } }
-    private var unpinnedItems: [ClipboardItem] { items.filter { !$0.pinned } }
-
-    private var hasAnyPinnedItems: Bool { !pinnedItems.isEmpty }
-
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
-                // header removed — toggles are provided by the parent next to the search bar
-
                 // Content
                 ZStack {
                     if isGridView {
@@ -146,15 +139,11 @@ private struct ClipboardListContent: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 16) {
                 if !pinnedItems.isEmpty {
-                    Text("Pinned")
-                        .font(.headline)
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 12)
-                        .padding(.top, 8)
-
-                    LazyVStack(spacing: 8) {
+                    SectionHeader(title: "Pinned")
+                    
+                    LazyVStack(spacing: 4) {
                         ForEach(Array(pinnedItems.enumerated()), id: \.element.id) { _, item in
                             ClipboardItemRow(
                                 item: item,
@@ -172,18 +161,13 @@ private struct ClipboardListContent: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 4)
+                    .padding(.horizontal, 16)
                 }
 
                 if !unpinnedItems.isEmpty {
-                    Text("Recent")
-                        .font(.headline)
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 12)
-                        .padding(.top, 8)
+                    SectionHeader(title: "Recent")
 
-                    LazyVStack(spacing: 8) {
+                    LazyVStack(spacing: 4) {
                         ForEach(Array(unpinnedItems.enumerated()), id: \.element.id) { _, item in
                             ClipboardItemRow(
                                 item: item,
@@ -201,12 +185,25 @@ private struct ClipboardListContent: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 16)
                 }
             }
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollContentBackground(.hidden)
+    }
+}
+
+struct SectionHeader: View {
+    let title: String
+    
+    var body: some View {
+        Text(title)
+            .font(.caption)
+            .fontWeight(.semibold)
+            .foregroundColor(.secondary)
+            .padding(.horizontal, 20)
     }
 }
 

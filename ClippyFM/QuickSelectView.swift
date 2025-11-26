@@ -5,113 +5,101 @@ import UniformTypeIdentifiers
 struct QuickSelectView: View {
     @StateObject private var viewModel = QuickSelectViewModel()
     @FocusState private var isSearchFocused: Bool
-    @Namespace private var selectionNamespace
     @State private var keyMonitor: Any?
-    @State private var preferencesWindow: NSWindow?
     @ObservedObject private var preferences = Preferences.shared
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                ToggleIconButton(
-                    systemName: preferences.preferredView == .grid ? "square.grid.2x2" : "list.bullet",
-                    selected: true,
-                    accessibilityLabel: preferences.preferredView == .grid ? "Grid view" : "List view",
-                    action: {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
-                            // Toggle the global preference so both QuickSelect and ContentView stay in sync
-                            preferences.preferredView = (preferences.preferredView == .grid) ? .list : .grid
-                        }
+        ZStack {
+            GlassBackground(material: .hudWindow, blendingMode: .behindWindow)
+            
+            VStack(spacing: 0) {
+                // Header: Search & Chips
+                VStack(spacing: 12) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.title3)
+                            .foregroundColor(.secondary)
+                        
+                        TextField("Search clipboard...", text: $viewModel.searchText)
+                            .textFieldStyle(.plain)
+                            .font(.title3)
+                            .focused($isSearchFocused)
                     }
-                )
-
-                Spacer()
-
-                SearchBar(text: $viewModel.searchText)
-                    .padding(.horizontal)
-                    .padding(.top)
-                    .frame(height: 36)
-
-                Spacer()
-
-                ToggleIconButton(
-                    systemName: "gearshape",
-                    selected: false,
-                    accessibilityLabel: "Preferences",
-                    action: {
-                        showPreferencesWindow()
-                    }
-                )
-            }
-
-            // Chips bar below search
-            HStack(spacing: 8) {
-                ForEach(QuickSelectViewModel.Chip.allCases, id: \.self) { chip in
-                    Button(action: {
-                        withAnimation(.easeInOut) {
-                            viewModel.selectedChip = chip
-                        }
-                    }) {
-                        Text(chip.rawValue)
-                            .font(.caption)
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 10)
-                            .background(
-                                Group {
-                                    if viewModel.selectedChip == chip {
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .fill(Color.accentColor.opacity(0.16))
-                                    } else {
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .fill(Color(nsColor: .controlBackgroundColor))
+                    .padding(.horizontal, 16)
+                    .padding(.top, 16)
+                    
+                    // Chips
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(QuickSelectViewModel.Chip.allCases, id: \.self) { chip in
+                                ChipButton(title: chip.rawValue, isSelected: viewModel.selectedChip == chip) {
+                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                        viewModel.selectedChip = chip
                                     }
-                                }
-                            )
-                            .foregroundColor(viewModel.selectedChip == chip ? .accentColor : .primary)
-                    }
-                    .buttonStyle(.plain)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal)
-            .padding(.bottom, 6)
-
-            if viewModel.filteredItems.isEmpty {
-                EmptyStateView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                HStack(spacing: 0) {
-                    ScrollView {
-                        LazyVStack(spacing: 8) {
-                            ForEach(Array(viewModel.filteredItems.enumerated()), id: \.element.id) { index, item in
-                                ClipboardItemRow(
-                                    item: item,
-                                    isSelected: viewModel.selectedIndex == index,
-                                    selectionNamespace: selectionNamespace,
-                                    onCopy: { performCopy(item) },
-                                    onTogglePin: { togglePin(for: item) },
-                                    onDelete: { delete(item) },
-                                    onExport: { export(item) }
-                                )
-                                .onTapGesture {
-                                    viewModel.selectedIndex = index
                                 }
                             }
                         }
-                        .padding()
+                        .padding(.horizontal, 16)
                     }
-                    .frame(width: 350)
-
-                    Divider()
-
-                    previewPane
+                    .padding(.bottom, 12)
                 }
+                .background(Color(nsColor: .controlBackgroundColor).opacity(0.3))
+                
+                Divider()
+                    .overlay(UITheme.borderColor)
+                
+                // Main Content: List + Preview
+                HStack(spacing: 0) {
+                    // Left: List
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            LazyVStack(spacing: 4) {
+                                ForEach(Array(viewModel.filteredItems.enumerated()), id: \.element.id) { index, item in
+                                    ClipboardItemRow(
+                                        item: item,
+                                        isSelected: viewModel.selectedIndex == index,
+                                        selectionNamespace: Namespace().wrappedValue, // Not used in new row
+                                        onCopy: { performCopy(item) },
+                                        onTogglePin: { togglePin(for: item) },
+                                        onDelete: { delete(item) },
+                                        onExport: { export(item) }
+                                    )
+                                    .id(index)
+                                    .onTapGesture {
+                                        viewModel.selectedIndex = index
+                                    }
+                                }
+                            }
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 8)
+                        }
+                        .frame(width: 280)
+                        .onChange(of: viewModel.selectedIndex) { _, newIndex in
+                            withAnimation {
+                                proxy.scrollTo(newIndex, anchor: .center)
+                            }
+                        }
+                    }
+                    
+                    Divider()
+                        .overlay(UITheme.borderColor)
+                    
+                    // Right: Preview
+                    PreviewPanel(item: viewModel.selectedItem())
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                
+                // Footer
+                KeyboardHintsFooter()
             }
         }
-        .frame(width: 800, height: 500)
-        .background(.ultraThinMaterial)
-        .cornerRadius(16)
-        .shadow(radius: 10, y: 4)
+        .frame(width: UIConstants.quickSelectWidth, height: UIConstants.quickSelectHeight)
+        .cornerRadius(UITheme.cornerRadiusLarge)
+        .overlay(
+            RoundedRectangle(cornerRadius: UITheme.cornerRadiusLarge)
+                .stroke(UITheme.borderColor.opacity(0.5), lineWidth: 1)
+        )
+        .shadow(color: Color.black.opacity(0.3), radius: 20, x: 0, y: 10)
         .onAppear {
             self.isSearchFocused = true
             self.viewModel.refreshItems()
@@ -125,6 +113,7 @@ struct QuickSelectView: View {
                 viewModel.refreshItems()
             }
         }
+        // Hidden button to handle Enter key
         .background(
             Button("Copy") {
                 copySelectionToPasteboard()
@@ -132,45 +121,6 @@ struct QuickSelectView: View {
             .keyboardShortcut(.defaultAction)
             .hidden()
         )
-    }
-
-    private var previewPane: some View {
-        Group {
-            if let item = viewModel.selectedItem() {
-                switch item.type {
-                case .image:
-                    if let url = ClipboardStorage.shared.imageURL(for: item), let nsImage = NSImage(contentsOf: url) {
-                        Image(nsImage: nsImage)
-                            .resizable()
-                            .scaledToFit()
-                            .padding()
-                    } else {
-                        previewPlaceholder(text: "Image not available")
-                    }
-                case .text:
-                    ScrollView {
-                        Text(item.text ?? "")
-                            .font(.body)
-                            .padding()
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                }
-            } else {
-                previewPlaceholder(text: "Select an item to preview")
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private func previewPlaceholder(text: String) -> some View {
-        VStack {
-            Image(systemName: "eye.slash")
-                .font(.largeTitle)
-                .foregroundStyle(.secondary)
-            Text(text)
-                .font(.headline)
-                .foregroundStyle(.secondary)
-        }
     }
 
     private func performCopy(_ item: ClipboardItem) {
@@ -233,30 +183,7 @@ struct QuickSelectView: View {
         }
     }
 
-    private func showPreferencesWindow() {
-        if let window = preferencesWindow {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            return
-        }
-
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 480, height: 440),
-            styleMask: [.titled, .closable, .miniaturizable],
-            backing: .buffered,
-            defer: false
-        )
-    window.title = "ClippyFM Preferences"
-        window.center()
-        window.contentView = NSHostingView(rootView: PreferencesView())
-        window.isReleasedWhenClosed = false
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-
-        preferencesWindow = window
-    }
-
-    // Keyboard monitoring for arrow keys (replacement for .onMoveCommand)
+    // Keyboard monitoring for arrow keys
     private func startKeyMonitor() {
         stopKeyMonitor()
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
@@ -267,6 +194,21 @@ struct QuickSelectView: View {
             case 126: // Up
                 viewModel.selectPrevious()
                 return nil
+            case 35: // P (Pin)
+                if event.modifierFlags.contains(.command) { return event } // Allow Cmd+P if needed
+                if let item = viewModel.selectedItem() {
+                    togglePin(for: item)
+                    return nil
+                }
+                return event
+            case 51: // Delete (Backspace)
+                if event.modifierFlags.contains(.command) {
+                    if let item = viewModel.selectedItem() {
+                        delete(item)
+                        return nil
+                    }
+                }
+                return event
             default:
                 return event
             }
@@ -278,6 +220,31 @@ struct QuickSelectView: View {
             NSEvent.removeMonitor(monitor)
             keyMonitor = nil
         }
+    }
+}
+
+struct ChipButton: View {
+    let title: String
+    let isSelected: Bool
+    let action: () -> Void
+    
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 12, weight: isSelected ? .semibold : .medium))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(
+                    Capsule()
+                        .fill(isSelected ? Color.accentColor : Color.primary.opacity(0.05))
+                )
+                .foregroundColor(isSelected ? .white : .primary)
+                .overlay(
+                    Capsule()
+                        .strokeBorder(isSelected ? Color.clear : Color.primary.opacity(0.1), lineWidth: 1)
+                )
+        }
+        .buttonStyle(.plain)
     }
 }
 

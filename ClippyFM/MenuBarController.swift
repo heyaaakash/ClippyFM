@@ -122,15 +122,13 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
             return
         }
 
-        // Native toggle behavior: rely on NSPopover's behavior to close when clicking outside.
-        // Avoid forcing app activation here — bringing the app forward can interfere
-        // with the system's native event handling and prevent the popover closing.
         if popover.isShown {
-            popover.performClose(sender)
+            closePopoverWithFade()
         } else {
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
-            // Add event monitors so clicks anywhere outside the popover close it reliably
-            addOutsideClickMonitors()
+            // Activate the app to ensure the popover can take focus and receive input
+            // This is especially important when triggered via global hotkey
+            NSApp.activate(ignoringOtherApps: true)
+            showPopoverWithFade(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
         }
     }
     
@@ -166,8 +164,8 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         }
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 480, height: 440),
-            styleMask: [.titled, .closable, .miniaturizable],
+            contentRect: NSRect(x: 0, y: 0, width: 700, height: 520),
+            styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered,
             defer: false
         )

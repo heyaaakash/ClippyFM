@@ -65,17 +65,14 @@ struct GridView: View {
     // For keyboard monitoring
     @State private var keyMonitor: Any?
 
-    // Two equally-sized columns for perfect grid alignment
+    // Adaptive grid layout
     private var columns: [GridItem] {
-        [
-            GridItem(.flexible()),
-            GridItem(.flexible())
-        ]
+        [GridItem(.adaptive(minimum: UIConstants.gridItemMinSize), spacing: UIConstants.gridSpacing)]
     }
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 12) {
+            LazyVGrid(columns: columns, spacing: UIConstants.gridSpacing) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                     // compute keyboard hint (unused visually unless you want to show it)
                     let hintNumber = (index % 9) + 1
@@ -100,8 +97,8 @@ struct GridView: View {
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .center)
         }
         .background(Color.clear)

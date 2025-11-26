@@ -20,7 +20,7 @@ struct ClipboardListView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 8) {
+            LazyVStack(spacing: 4) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                     ClipboardItemRow(
                         item: item,
@@ -40,8 +40,8 @@ struct ClipboardListView: View {
                     .transition(.opacity.combined(with: .move(edge: .top)))
                 }
             }
-            .padding(.leading, 12)
-            .padding(.trailing, 12)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 16)
         }
         .scrollContentBackground(.hidden)
         .onKeyPress { keyPress in

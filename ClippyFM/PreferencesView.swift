@@ -5,271 +5,164 @@ import Combine
 
 struct PreferencesView: View {
     @ObservedObject private var preferences = Preferences.shared
+        @State private var selectedTab: PreferenceTab = .general
     
-    @State private var isRecordingHotkey = false
-    @State private var showAccessibilityAlert = false
-    @State private var selectedTab: Int = 0
-    @State private var showClearAllAlert = false
-    @Environment(\.colorScheme) private var colorScheme
+    enum PreferenceTab: String, CaseIterable, Identifiable {
+        case general = "General"
+        case shortcuts = "Shortcuts"
+        case exclusions = "Exclusions"
+        case sync = "Sync"
+        case advanced = "Advanced"
+        case labs = "Labs"
+        case about = "About"
+        
+        var id: String { rawValue }
+        
+        var icon: String {
+            switch self {
+            case .general: return "gear"
+            case .shortcuts: return "keyboard"
+            case .exclusions: return "hand.raised"
+            case .sync: return "icloud"
+            case .advanced: return "wrench"
+            case .labs: return "flask"
+            case .about: return "info.circle"
+            }
+        }
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Icon-based top tab bar with refined spacing
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    Spacer()
-                    iconTabButton(icon: "gear", label: "General", tag: 0)
-                    iconTabButton(icon: "keyboard", label: "Shortcuts", tag: 1)
-                    iconTabButton(icon: "hand.raised", label: "Exclusion R...", tag: 2)
-                    iconTabButton(icon: "icloud", label: "Sync", tag: 3)
-                    iconTabButton(icon: "wrench", label: "Advanced", tag: 4)
-                    iconTabButton(icon: "flask", label: "Labs", tag: 5)
-                    iconTabButton(icon: "info.circle", label: "About", tag: 6)
-                    Spacer()
+        HStack(spacing: 0) {
+            // Sidebar
+            VStack(spacing: 4) {
+                ForEach(PreferenceTab.allCases) { tab in
+                    SidebarButton(tab: tab, selectedTab: $selectedTab)
                 }
-                .background(Color(nsColor: NSColor.controlBackgroundColor))
-
-                Divider()
+                Spacer()
             }
-            .frame(height: 52)
-
-            // Content area with center alignment
-            ScrollView(.vertical, showsIndicators: false) {
-                HStack {
-                    Spacer()
-                    
-                    VStack(alignment: .leading, spacing: 20) {
-                        Group {
-                            if selectedTab == 0 {
-                                generalContent
-                            } else if selectedTab == 1 {
-                                shortcutsContent
-                            } else if selectedTab == 2 {
-                                exclusionRulesContent
-                            } else if selectedTab == 3 {
-                                syncContent
-                            } else if selectedTab == 4 {
-                                advancedContent
-                            } else if selectedTab == 5 {
-                                labsContent
-                            } else {
-                                aboutContent
-                            }
-                        }
-                        .frame(maxWidth: 580)
-                    }
-                    .padding(.horizontal, 32)
-                    .padding(.vertical, 28)
-                    
-                    Spacer()
-                }
-            }
-            .scrollContentBackground(.hidden)
-            .background(Color(nsColor: NSColor.windowBackgroundColor))
-        }
-        .frame(minWidth: 680, minHeight: 520)
-        .alert("Accessibility Permission Required", isPresented: $showAccessibilityAlert) {
-            Button("Open Settings") { openAccessibilityPreferences() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("To auto-paste into the front app ClippyFM needs Accessibility permission. Open System Settings → Privacy & Security → Accessibility to grant it.")
-        }
-        .alert("Clear all clipboard history?", isPresented: $showClearAllAlert) {
-            Button("Clear", role: .destructive) {
-                ClipboardStorage.shared.clearAll()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This will remove all saved clipboard items and cannot be undone.")
-        }
-    }
-
-    // MARK: - Icon Tab Button Component
-    private func iconTabButton(icon: String, label: String, tag: Int) -> some View {
-        VStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundColor(selectedTab == tag ? .accentColor : .secondary)
-                .frame(height: 20)
+            .padding(.vertical, 20)
+            .padding(.horizontal, 10)
+            .frame(width: 200)
+            .background(Color(nsColor: .controlBackgroundColor))
             
-            Text(label)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundColor(selectedTab == tag ? .accentColor : .secondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-        }
-        .frame(width: 72, height: 50)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            withAnimation(.easeInOut(duration: 0.2)) {
-                selectedTab = tag
+            Divider()
+            
+            // Content
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    switch selectedTab {
+                    case .general: GeneralSettingsView()
+                    case .shortcuts: ShortcutsSettingsView()
+                    case .exclusions: ExclusionSettingsView()
+                    case .sync: SyncSettingsView()
+                    case .advanced: AdvancedSettingsView()
+                    case .labs: LabsSettingsView()
+                    case .about: AboutSettingsView()
+                    }
+                }
+                .padding(30)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .background(Color(nsColor: .windowBackgroundColor))
         }
-        .background(
-            RoundedRectangle(cornerRadius: 0)
-                .fill(selectedTab == tag ? Color.accentColor.opacity(0.08) : Color.clear)
-        )
+        .frame(width: 700, height: 520)
     }
+}
 
-    // MARK: - Preference Row Components
+struct SidebarButton: View {
+    let tab: PreferencesView.PreferenceTab
+    @Binding var selectedTab: PreferencesView.PreferenceTab
+    @State private var isHovered = false
     
-    private func compactPreferenceRow<Content: View>(
-        label: String,
-        @ViewBuilder content: @escaping () -> Content
-    ) -> some View {
-        HStack(alignment: .center, spacing: 16) {
-            if !label.isEmpty {
-                Text(label)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(.primary)
-                    .frame(width: 90, alignment: .trailing)
-            } else {
-                Color.clear
-                    .frame(width: 90)
+    var body: some View {
+        Button(action: { selectedTab = tab }) {
+            HStack(spacing: 12) {
+                Image(systemName: tab.icon)
+                    .font(.system(size: 14, weight: .medium))
+                    .frame(width: 20)
+                Text(tab.rawValue)
+                    .font(.system(size: 13, weight: .medium))
+                Spacer()
             }
-
-            content()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
         }
-        .frame(minHeight: 32)
-    }
-
-    private func preferenceRow<Content: View>(
-        label: String,
-        @ViewBuilder content: @escaping () -> Content
-    ) -> some View {
-        HStack(alignment: .center, spacing: 16) {
-            Text(label)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(.primary)
-                .frame(width: 90, alignment: .trailing)
-
-            content()
-
-            Spacer()
+        .buttonStyle(.plain)
+        .background(
+            RoundedRectangle(cornerRadius: 6)
+                .fill(selectedTab == tab ? Color.accentColor : (isHovered ? Color.primary.opacity(0.05) : Color.clear))
+        )
+        .foregroundColor(selectedTab == tab ? .white : .primary)
+        .onHover { hovering in
+            isHovered = hovering
         }
-        .frame(minHeight: 32)
     }
+}
 
+// MARK: - Subviews
 
-    private var generalContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            // Launch section
-            compactPreferenceRow(label: "Launch:") {
-                Toggle("", isOn: $preferences.startAtLogin)
+struct GeneralSettingsView: View {
+    @ObservedObject private var preferences = Preferences.shared
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("General")
+                .font(.title2)
+                .fontWeight(.semibold)
+            
+            VStack(alignment: .leading, spacing: 16) {
+                Toggle("Start at Login", isOn: $preferences.startAtLogin)
                     .toggleStyle(.switch)
-                    .labelsHidden()
+                    .tint(.blue)
                 
-                Text("Start at Login")
-                    .font(.system(size: 13))
-                    .foregroundColor(.primary)
+                Divider()
                 
-                Spacer()
-            }
-
-            Divider()
-
-            // Sound section
-            VStack(alignment: .leading, spacing: 12) {
-                compactPreferenceRow(label: "Sound:") {
-                    Toggle("", isOn: $preferences.enableSoundEffect)
-                        .toggleStyle(.switch)
-                        .labelsHidden()
-                    
-                    Text("Enable Sound Effect")
-                        .font(.system(size: 13))
-                        .foregroundColor(.primary)
-                    
-                    Button("Test") {
-                        // Play a test sound immediately so users can verify audio
-                        let env = ProcessInfo.processInfo.environment
-                        let runningInPreviews = env["XCODE_RUNNING_FOR_PREVIEWS"] == "1" || env["XCODE_RUNNING_FOR_PLAYGROUNDS"] == "1"
-                        if !runningInPreviews {
-                            _ = SoundPlayer.playCopySound()
-                        }
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    
+                HStack {
+                    Text("History Size")
                     Spacer()
-                }
-
-                compactPreferenceRow(label: "") {
-                    Toggle("", isOn: $preferences.stopSoundInFocusMode)
-                        .toggleStyle(.switch)
-                        .labelsHidden()
-                    
-                    Text("Stop Playing Sound in Focus Mode")
-                        .font(.system(size: 13))
-                        .foregroundColor(.primary)
-                    
-                    Spacer()
-                }
-            }
-
-            Divider()
-
-            // Support section
-            compactPreferenceRow(label: "Support:") {
-                Button("Send Feedback") {
-                    if let url = URL(string: "mailto:aakashrohilla.work@gmail.com") {
-                        NSWorkspace.shared.open(url)
+                    Picker("", selection: $preferences.maxItems) {
+                        Text("30 items").tag(30)
+                        Text("60 items").tag(60)
+                        Text("90 items").tag(90)
                     }
+                    .frame(width: 120)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
-
-                Link("aakashrohilla.work@gmail.com", destination: URL(string: "mailto:aakashrohilla.work@gmail.com")!)
-                    .font(.system(size: 12))
-                    .foregroundColor(.blue)
-
-                Spacer()
-            }
-
-            Divider()
-
-            // Updates section
-            compactPreferenceRow(label: "Updates:") {
-                Button("Check for Updates") {
-                    // TODO: Implement update check
+                
+                Divider()
+                
+                Toggle("Enable Sound Effects", isOn: $preferences.enableSoundEffect)
+                    .toggleStyle(.switch)
+                    .tint(.blue)
+                
+                if preferences.enableSoundEffect {
+                    Toggle("Stop Sound in Focus Mode", isOn: $preferences.stopSoundInFocusMode)
+                        .toggleStyle(.switch)
+                        .tint(.blue)
+                        .padding(.leading, 20)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
-
-                Text("Current Version: 1.0.0 (1)")
-                    .font(.system(size: 12))
-                    .foregroundColor(.secondary)
-
-                Spacer()
             }
-
-            Divider()
-
-            // Quit section
-            compactPreferenceRow(label: "Quit:") {
-                Button("Quit ClippyFM") {
-                    NSApp.terminate(nil)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
-
-                Spacer()
-            }
-
-            Spacer()
+            .padding()
+            .background(Color(nsColor: .controlBackgroundColor))
+            .cornerRadius(8)
         }
     }
+}
 
-    private var shortcutsContent: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // Primary hotkey section
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Show Clipboard Manager")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(.secondary)
-                    .textCase(.uppercase)
-                    .tracking(0.5)
-
-                compactPreferenceRow(label: "Hotkey:") {
+struct ShortcutsSettingsView: View {
+    @ObservedObject private var preferences = Preferences.shared
+    @State private var isRecordingHotkey = false
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("Shortcuts")
+                .font(.title2)
+                .fontWeight(.semibold)
+            
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text("Global Hotkey")
+                    Spacer()
                     HotkeyRecorderButton(
                         isRecording: $isRecordingHotkey,
                         currentHotkey: formattedHotkey(),
@@ -280,326 +173,27 @@ struct PreferencesView: View {
                             }
                         }
                     )
-                    .frame(maxWidth: 300, maxHeight: 32)
-
-                    Spacer()
-                }
-            }
-
-            Divider()
-
-            // Standard shortcuts reference
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Quick Actions")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(.secondary)
-                    .textCase(.uppercase)
-                    .tracking(0.5)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    shortcutDisplayRow(keys: "1-9", action: "Copy item")
-                    shortcutDisplayRow(keys: "P", action: "Pin/Unpin")
-                    shortcutDisplayRow(keys: "Esc", action: "Close window")
-                    shortcutDisplayRow(keys: "?", action: "Show help")
-                }
-            }
-
-            Spacer()
-        }
-    }
-
-    private func shortcutDisplayRow(keys: String, action: String) -> some View {
-        HStack(spacing: 12) {
-            Text(keys)
-                .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                .foregroundColor(.white)
-                .frame(minWidth: 48, alignment: .center)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(Color.accentColor)
-                )
-
-            Text(action)
-                .font(.system(size: 13))
-                .foregroundColor(.primary)
-
-            Spacer()
-        }
-        .frame(height: 28)
-    }
-
-    private var exclusionRulesContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("ClippyFM will not record clipboard changes from these apps and websites.")
-                .font(.system(size: 13))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Divider()
-
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Common Exclusions")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(.secondary)
-                    .textCase(.uppercase)
-                    .tracking(0.5)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    exclusionRow(app: "Password Manager Pro", icon: "lock")
-                    exclusionRow(app: "1Password", icon: "lock")
-                    exclusionRow(app: "Keychain", icon: "lock.doc")
-                    exclusionRow(app: "Banking Apps", icon: "building.2")
-                    exclusionRow(app: "PayPal", icon: "creditcard")
-                }
-            }
-
-            Spacer()
-        }
-    }
-
-    private func exclusionRow(app: String, icon: String) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundColor(.secondary)
-                .frame(width: 20)
-
-            Text(app)
-                .font(.system(size: 13))
-                .foregroundColor(.primary)
-
-            Spacer()
-
-            Button(action: { }) {
-                Image(systemName: "minus.circle.fill")
-                    .font(.system(size: 14))
-                    .foregroundColor(.secondary)
-            }
-            .buttonStyle(.plain)
-            .help("Remove from exclusions")
-        }
-        .frame(height: 28)
-        .padding(.horizontal, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(Color(nsColor: NSColor.controlBackgroundColor))
-        )
-    }
-
-    private var syncContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Sync your clipboard history across macOS devices")
-                .font(.system(size: 13))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Divider()
-
-            // iCloud sync
-            compactPreferenceRow(label: "iCloud Sync:") {
-                Toggle("", isOn: .constant(false))
-                    .toggleStyle(.switch)
-                    .labelsHidden()
-                    .disabled(true)
-
-                Text("Sync via iCloud")
-                    .font(.system(size: 13))
-                    .foregroundColor(.secondary)
-
-                Spacer()
-            }
-
-            HStack {
-                Spacer()
-                
-                VStack(spacing: 8) {
-                    Image(systemName: "icloud.slash")
-                        .font(.system(size: 32, weight: .light))
-                        .foregroundColor(.secondary)
-                    
-                    Text("Coming in ClippyFM 2.0")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.secondary)
-                }
-                .padding(.vertical, 24)
-                
-                Spacer()
-            }
-
-            Spacer()
-        }
-    }
-
-    private var advancedContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            // Auto-dismiss section
-            compactPreferenceRow(label: "Auto-dismiss:") {
-                Toggle("", isOn: $preferences.autoDismiss)
-                    .toggleStyle(.switch)
-                    .labelsHidden()
-
-                Text("Close after copy")
-                    .font(.system(size: 13))
-                    .foregroundColor(.primary)
-
-                Spacer()
-            }
-
-            Divider()
-
-            // Storage policy section
-            VStack(alignment: .leading, spacing: 12) {
-                compactPreferenceRow(label: "Storage:") {
-                    Text("Storage Policy")
-                        .font(.system(size: 13))
-                        .foregroundColor(.primary)
-                    
-                    Spacer()
+                    .frame(width: 160)
                 }
                 
-                HStack {
-                    Spacer()
-                        .frame(width: 90)
-                    
-                    Picker("", selection: $preferences.storagePolicy) {
-                        ForEach(StoragePolicy.allCases) { policy in
-                            Text(policy.description).tag(policy)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 360)
-                    
-                    Spacer()
-                }
-            }
-
-            Spacer()
-        }
-    }
-
-    private var labsContent: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Experimental features under development")
-                .font(.system(size: 13))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Divider()
-
-            VStack(alignment: .leading, spacing: 12) {
-                // Advanced search
-                compactPreferenceRow(label: "Search:") {
-                    Toggle("", isOn: .constant(false))
-                        .toggleStyle(.switch)
-                        .labelsHidden()
-                        .disabled(true)
-
-                    Text("Advanced search")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-
-                    Spacer()
-                }
-
-                // Custom categories
-                compactPreferenceRow(label: "Categories:") {
-                    Toggle("", isOn: .constant(false))
-                        .toggleStyle(.switch)
-                        .labelsHidden()
-                        .disabled(true)
-
-                    Text("Custom categories")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-
-                    Spacer()
-                }
-
-                // AI suggestions
-                compactPreferenceRow(label: "AI Features:") {
-                    Toggle("", isOn: .constant(false))
-                        .toggleStyle(.switch)
-                        .labelsHidden()
-                        .disabled(true)
-
-                    Text("Smart suggestions")
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-
-                    Spacer()
-                }
-            }
-
-            Spacer()
-        }
-    }
-
-    private var aboutContent: some View {
-        VStack(alignment: .center, spacing: 24) {
-            Spacer()
-            
-            VStack(spacing: 12) {
-                Image(systemName: "doc.on.clipboard")
-                    .font(.system(size: 48, weight: .light))
-                    .foregroundColor(.accentColor)
+                Divider()
                 
-                Text("ClippyFM")
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundColor(.primary)
-
-                Text("A powerful clipboard manager for macOS")
-                    .font(.system(size: 13))
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-
-                // Developer credit added below the description
-                Text("Created with ❤️ by Aakash")
-                    .font(.system(size: 12))
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-
-            Divider()
-                .padding(.horizontal, 40)
-
-            VStack(spacing: 12) {
-                HStack(spacing: 8) {
-                    Text("Version:")
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(.secondary)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Quick Actions")
+                        .font(.headline)
                     
-                    Text("1.0.0 (1)")
-                        .font(.system(size: 13))
-                        .foregroundColor(.primary)
+                    ShortcutRow(key: "1-9", action: "Copy item")
+                    ShortcutRow(key: "P", action: "Pin/Unpin item")
+                    ShortcutRow(key: "Esc", action: "Close window")
+                    ShortcutRow(key: "?", action: "Show help")
                 }
-
-                Button("Send Feedback") {
-                    if let url = URL(string: "mailto:aakashrohilla.work@gmail.com") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.regular)
             }
-
-            Spacer()
-
-            Button(role: .destructive) {
-                NSApp.terminate(nil)
-            } label: {
-                Text("Quit ClippyFM")
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.regular)
-            .padding(.bottom, 8)
+            .padding()
+            .background(Color(nsColor: .controlBackgroundColor))
+            .cornerRadius(8)
         }
-        .frame(maxWidth: .infinity)
     }
-
-    // MARK: - Helpers
-
+    
     private func formattedHotkey() -> String {
         let mods = preferences.hotkeyModifiers
         let code = preferences.hotkeyKeyCode
@@ -646,23 +240,217 @@ struct PreferencesView: View {
             return nil
         }
     }
+}
 
-    private func checkAccessibilityPermission() -> Bool {
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: false] as CFDictionary
-        return AXIsProcessTrustedWithOptions(options)
+struct ShortcutRow: View {
+    let key: String
+    let action: String
+    
+    var body: some View {
+        HStack {
+            Text(key)
+                .font(.system(.caption, design: .monospaced))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(Color.secondary.opacity(0.2))
+                .cornerRadius(4)
+            Text(action)
+                .foregroundColor(.secondary)
+        }
     }
+}
 
-    private func openAccessibilityPreferences() {
-        if #available(macOS 13.0, *) {
-            if let url = URL(string: "x-apple.systempreferences:com.apple.systempreferences?pane=Privacy&section=Accessibility") {
-                NSWorkspace.shared.open(url)
-                return
+struct ExclusionSettingsView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("Exclusion Rules")
+                .font(.title2)
+                .fontWeight(.semibold)
+            
+            Text("ClippyFM will not record clipboard changes from these apps.")
+                .foregroundColor(.secondary)
+            
+            VStack(alignment: .leading, spacing: 8) {
+                ExclusionRow(app: "Password Manager Pro", icon: "lock")
+                ExclusionRow(app: "1Password", icon: "lock")
+                ExclusionRow(app: "Keychain", icon: "lock.doc")
+                ExclusionRow(app: "Banking Apps", icon: "building.2")
             }
+            .padding()
+            .background(Color(nsColor: .controlBackgroundColor))
+            .cornerRadius(8)
         }
+    }
+}
 
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
+struct ExclusionRow: View {
+    let app: String
+    let icon: String
+    
+    var body: some View {
+        HStack {
+            Image(systemName: icon)
+                .foregroundColor(.secondary)
+            Text(app)
+            Spacer()
+            Button(action: {}) {
+                Image(systemName: "minus.circle.fill")
+                    .foregroundColor(.secondary)
+            }
+            .buttonStyle(.plain)
         }
+        .padding(.vertical, 4)
+    }
+}
+
+struct SyncSettingsView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("Sync")
+                .font(.title2)
+                .fontWeight(.semibold)
+            
+            VStack(spacing: 20) {
+                Image(systemName: "icloud")
+                    .font(.system(size: 48))
+                    .foregroundColor(.secondary)
+                Text("iCloud Sync Coming Soon")
+                    .font(.headline)
+                Text("Sync your clipboard history across all your devices securely via iCloud.")
+                    .multilineTextAlignment(.center)
+                    .foregroundColor(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(40)
+            .background(Color(nsColor: .controlBackgroundColor))
+            .cornerRadius(8)
+        }
+    }
+}
+
+struct AdvancedSettingsView: View {
+    @ObservedObject private var preferences = Preferences.shared
+    @State private var showClearAlert = false
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("Advanced")
+                .font(.title2)
+                .fontWeight(.semibold)
+            
+            VStack(alignment: .leading, spacing: 16) {
+                Toggle("Auto-dismiss window after copy", isOn: $preferences.autoDismiss)
+                    .toggleStyle(.switch)
+                    .tint(.blue)
+                
+                Divider()
+                
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Storage Policy")
+                    Picker("", selection: $preferences.storagePolicy) {
+                        ForEach(StoragePolicy.allCases) { policy in
+                            Text(policy.description).tag(policy)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+                
+                Divider()
+                
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text("Clear History")
+                        Text("Remove all saved clipboard items")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    Spacer()
+                    Button("Clear All") {
+                        showClearAlert = true
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+            .padding()
+            .background(Color(nsColor: .controlBackgroundColor))
+            .cornerRadius(8)
+        }
+        .alert("Clear all clipboard history?", isPresented: $showClearAlert) {
+            Button("Clear", role: .destructive) {
+                ClipboardStorage.shared.clearAll()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This action cannot be undone.")
+        }
+    }
+}
+
+struct LabsSettingsView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            Text("Labs")
+                .font(.title2)
+                .fontWeight(.semibold)
+            
+            VStack(alignment: .leading, spacing: 16) {
+                Toggle("Advanced Search", isOn: .constant(false))
+                    .toggleStyle(.switch)
+                    .tint(.blue)
+                    .disabled(true)
+                Toggle("AI Suggestions", isOn: .constant(false))
+                    .toggleStyle(.switch)
+                    .tint(.blue)
+                    .disabled(true)
+                Toggle("Custom Categories", isOn: .constant(false))
+                    .toggleStyle(.switch)
+                    .tint(.blue)
+                    .disabled(true)
+            }
+            .padding()
+            .background(Color(nsColor: .controlBackgroundColor))
+            .cornerRadius(8)
+        }
+    }
+}
+
+struct AboutSettingsView: View {
+    var body: some View {
+        VStack(alignment: .center, spacing: 24) {
+            Image(systemName: "doc.on.clipboard")
+                .font(.system(size: 64))
+                .foregroundColor(.accentColor)
+            
+            VStack(spacing: 8) {
+                Text("ClippyFM")
+                    .font(.title)
+                    .fontWeight(.bold)
+                Text("Version 1.0.0")
+                    .foregroundColor(.secondary)
+            }
+            
+            Text("A powerful clipboard manager for macOS.\nDesigned to help you stay productive.")
+                .multilineTextAlignment(.center)
+                .foregroundColor(.secondary)
+            
+            HStack(spacing: 16) {
+                Button("Website") {
+                    NSWorkspace.shared.open(URL(string: "https://github.com/heyaaakash/ClippyFM")!)
+                }
+                Button("Contact Support") {
+                    NSWorkspace.shared.open(URL(string: "mailto:aakashrohilla.work@gmail.com")!)
+                }
+            }
+            .padding(.top, 10)
+            
+            Spacer()
+            
+            Text("Created with ❤️ by Aakash")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 40)
     }
 }
 

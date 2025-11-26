@@ -22,82 +22,43 @@ public struct ClipboardItemRow: View {
     @State private var isHovered = false
 
     public var body: some View {
-        let interactive = isHovered || isSelected
-        ZStack {
-            HStack(spacing: 12) {
-                // Left thumbnail
-                ThumbnailView(item: item)
-                    .frame(width: 52, height: 52)
-                    .cornerRadius(8)
-                    .shadow(color: .black.opacity(0.05), radius: 2, y: 1)
+        HStack(spacing: 12) {
+            // Left thumbnail
+            ThumbnailView(item: item)
+                .frame(width: 40, height: 40)
+                .cornerRadius(8)
+                .shadow(color: .black.opacity(0.05), radius: 2, y: 1)
 
-                // Text column
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title(for: item))
-                        .font(.system(size: 14, weight: .regular))
-                        .foregroundColor(.primary)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+            // Text column
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title(for: item))
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(isSelected ? .white : .primary)
+                    .lineLimit(1)
 
-                    Text(relativeDateFormatter.localizedString(for: item.date, relativeTo: Date()))
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .layoutPriority(1)
-
-                Spacer(minLength: 0)
-
-                // Three-dot menu aligned to trailing edge
-                ActionMenu(
-                    item: item,
-                    onCopy: onCopy,
-                    onTogglePin: onTogglePin,
-                    onDelete: onDelete
-                )
-                .frame(width: 24, height: 24)
+                Text(relativeDateFormatter.localizedString(for: item.date, relativeTo: Date()))
+                    .font(.caption2)
+                    .foregroundColor(isSelected ? .white.opacity(0.8) : .secondary)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(height: 72)
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            // Single-click anywhere on card copies item
-            .onTapGesture(count: 1) {
-                onCopy()
-            }
-            // Right-click / two-finger tap context menu — reuse shared menu
-            .contextMenu {
-                ActionMenuContent(item: item, onCopy: onCopy, onTogglePin: onTogglePin, onDelete: onDelete, usesMenuRole: false)
-            }
-            .onHover { hovering in
-                withAnimation(.easeInOut(duration: 0.15)) {
-                    isHovered = hovering
-                }
-            }
-
-            // Pin icon on top-left corner
+            
+            Spacer()
+            
             if item.pinned {
-                VStack(alignment: .leading) {
-                    HStack {
-                        Image(systemName: "pin.fill")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(.white)
-                            .frame(width: 18, height: 18)
-                            .background(Color.orange)
-                            .clipShape(Circle())
-                            .padding(6)
-
-                        Spacer()
-                    }
-
-                    Spacer()
-                }
+                Image(systemName: "pin.fill")
+                    .font(.caption2)
+                    .foregroundColor(isSelected ? .white : .accentColor)
             }
-    }
-    .cardStyle(isSelected: isSelected, interactive: interactive)
-    .focusable(true)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabel(for: item))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(isSelected ? Color.accentColor : Color.clear)
+        )
+        .contentShape(Rectangle())
+        .contextMenu {
+            ActionMenuContent(item: item, onCopy: onCopy, onTogglePin: onTogglePin, onDelete: onDelete, usesMenuRole: false)
+        }
     }
 
     // MARK: - Helpers
@@ -121,6 +82,7 @@ public struct ClipboardItemRow: View {
         }
     }
 }
+
 
 // MARK: - Date formatter
 private let relativeDateFormatter: RelativeDateTimeFormatter = {
