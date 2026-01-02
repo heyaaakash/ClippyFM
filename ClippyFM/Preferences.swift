@@ -2,6 +2,7 @@ import Foundation
 import CoreGraphics
 import Carbon
 import Combine
+import ServiceManagement
 
 class Preferences: ObservableObject {
     static let shared = Preferences()
@@ -118,7 +119,8 @@ class Preferences: ObservableObject {
             finalMaxItems = loadedMaxItems
         }
         
-        let loadedStartAtLogin = defaults.bool(forKey: Keys.startAtLogin)
+        // Check system status for start at login
+        let loadedStartAtLogin = SMAppService.mainApp.status == .enabled
         
         let loadedAutoDismiss = defaults.bool(forKey: Keys.autoDismiss)
         
@@ -234,7 +236,19 @@ class Preferences: ObservableObject {
     }
     
     private func updateLoginItemStatus() {
-        // Implementation for updating login item status
+        if startAtLogin {
+            do {
+                try SMAppService.mainApp.register()
+            } catch {
+                print("Failed to register login item: \(error)")
+            }
+        } else {
+            do {
+                try SMAppService.mainApp.unregister()
+            } catch {
+                print("Failed to unregister login item: \(error)")
+            }
+        }
     }
 
     // MARK: - Key Code to String Conversion

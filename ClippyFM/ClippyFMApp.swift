@@ -40,6 +40,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard !isRunningInPreviewsOrPlaygrounds() else { return }
         
+        // Check for accessibility permissions
+        checkAccessibilityPermissions()
+        
         // Make the app a background app (no dock icon, only menu bar)
         NSApp.setActivationPolicy(.accessory)
         // Preload sound resources so the first playback isn't silent
@@ -70,4 +73,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // Swap the menu bar popover for a persistent window here if you ever need a
     // more traditional Mac app experience alongside the status item.
+    
+    private func checkAccessibilityPermissions() {
+        let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String : true]
+        let accessEnabled = AXIsProcessTrustedWithOptions(options)
+        
+        if !accessEnabled {
+            print("Access not enabled. Prompting user.")
+        }
+    }
 }

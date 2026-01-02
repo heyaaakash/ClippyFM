@@ -512,14 +512,19 @@ struct HotkeyRecorderButton: View {
 
     private func startRecording() {
         isRecording = true
-        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp, .flagsChanged]) { event in
-            if event.type == .keyDown {
-                let keyCode = UInt32(event.keyCode)
-                let modifiers = UInt32(event.modifierFlags.rawValue)
-                self.onRecord(keyCode, modifiers)
-                self.stopRecording()
-            }
-            return event
+        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { event in
+            let keyCode = UInt32(event.keyCode)
+            
+            // Convert NSEvent.ModifierFlags to Carbon modifiers
+            var carbonModifiers: UInt32 = 0
+            if event.modifierFlags.contains(.command) { carbonModifiers |= UInt32(cmdKey) }
+            if event.modifierFlags.contains(.option) { carbonModifiers |= UInt32(optionKey) }
+            if event.modifierFlags.contains(.control) { carbonModifiers |= UInt32(controlKey) }
+            if event.modifierFlags.contains(.shift) { carbonModifiers |= UInt32(shiftKey) }
+            
+            self.onRecord(keyCode, carbonModifiers)
+            self.stopRecording()
+            return nil
         }
     }
 
