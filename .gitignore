@@ -18,3 +18,7 @@ fastlane/test_output/
 *.swp
 *.tmp
 *.lock
+# Xcode user-specific state
+xcuserdata/
+.DS_Store
+PrivateAssets/

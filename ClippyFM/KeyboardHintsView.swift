@@ -22,7 +22,7 @@ struct KeyboardHintsView: View {
                     
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 12) {
-                            Label("1–9", systemImage: "")
+                            Label("⌘1–⌘9", systemImage: "")
                                 .font(.caption2.monospaced().weight(.semibold))
                             Text("Copy item")
                                 .font(.caption2)
@@ -101,6 +101,7 @@ struct KeyboardHintBadge: View {
     }
 }
 
+#if !CLIPPYFM_CLI
 #Preview {
     ZStack {
         Color.gray.opacity(0.1)
@@ -120,3 +121,4 @@ struct KeyboardHintBadge: View {
         .padding()
     }
 }
+#endif

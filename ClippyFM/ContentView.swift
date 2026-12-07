@@ -12,7 +12,11 @@ import AppKit
 struct ContentView: View {
     @ObservedObject private var monitor = ClipboardMonitor.shared
     @ObservedObject private var preferences = Preferences.shared
+    #if CLIPPYFM_SCREENSHOTS
+    @State private var items: [ClipboardItem] = ScreenshotFixtures.items
+    #else
     @State private var items: [ClipboardItem] = ClipboardStorage.shared.items
+    #endif
     @State private var selectedId: UUID?
     @State private var searchText = ""
     @State private var selectedChip: Chip = .all
@@ -77,9 +81,13 @@ struct ContentView: View {
     }
 
     @State private var isVisible: Bool = true
-    @State private var preferencesWindow: NSWindow?
+    @ObservedObject private var navigation = PanelNavigation.shared
     // Initialize the grid/list mode from user preferences (default is Grid)
+    #if CLIPPYFM_SCREENSHOTS
+    @State private var isGridView: Bool = ProcessInfo.processInfo.environment["CLIPPYFM_SCREENSHOT_VIEW"] != "list"
+    #else
     @State private var isGridView: Bool = Preferences.shared.preferredView == .grid
+    #endif
     
 
     var body: some View {
@@ -95,6 +103,9 @@ struct ContentView: View {
             }
             if isVisible {
                 VStack(spacing: 0) {
+                    if navigation.showingSettings {
+                        PreferencesView(onClose: { navigation.showingSettings = false })
+                    } else {
                     HStack(spacing: 8) {
                         // Single toggle button on the left that shows the active view icon
                         ToggleIconButton(
@@ -128,7 +139,7 @@ struct ContentView: View {
                             selected: false,
                             accessibilityLabel: "Preferences",
                             action: {
-                                showPreferencesWindow()
+                                navigation.showingSettings = true
                             }
                         )
                     }
@@ -181,6 +192,7 @@ struct ContentView: View {
                             isGridView: $isGridView
                         )
                     }
+                    }
                 }
                 .background(.ultraThinMaterial)
                 // Reduce minimum width to match the narrower popover
@@ -191,15 +203,19 @@ struct ContentView: View {
             }
         }
         .onAppear {
+            #if !CLIPPYFM_SCREENSHOTS
             if !PreviewEnv.isRunningInPreviewsOrPlaygrounds() {
                 monitor.startPolling()
             }
+            #endif
             refreshItems()
         }
         .onDisappear {
+            #if !CLIPPYFM_SCREENSHOTS
             if !PreviewEnv.isRunningInPreviewsOrPlaygrounds() {
                 monitor.stopPolling()
             }
+            #endif
         }
         .onReceive(NotificationCenter.default.publisher(for: ClipboardStorage.didUpdateNotification)) { _ in
             withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
@@ -213,9 +229,15 @@ struct ContentView: View {
         }
         .onReceive(preferences.$preferredView) { newMode in
             // Keep local state in sync with persisted preference
+            #if !CLIPPYFM_SCREENSHOTS
             isGridView = (newMode == .grid)
+            #endif
         }
         .onKeyPress(.escape) {
+            if navigation.showingSettings {
+                navigation.showingSettings = false
+                return .handled
+            }
             // Close window on Escape key
             if let window = NSApp.keyWindow {
                 window.close()
@@ -225,10 +247,17 @@ struct ContentView: View {
     }
 
     private func refreshItems() {
+        #if !CLIPPYFM_SCREENSHOTS
         items = storage.items
+        #endif
     }
 
     private func copy(_ item: ClipboardItem) {
+        #if CLIPPYFM_PREVIEW_TEST
+        PreviewFixtureState.shared.lastCopied = item.displayName ?? item.text ?? "image"
+        if preferences.autoDismiss { PreviewFixtureState.shared.dismissRequested = true }
+        return
+        #else
         ClipboardMonitor.shared.copyToPasteboard(item)
         if !PreviewEnv.isRunningInPreviewsOrPlaygrounds() {
             // Play a subtle sound if the user enabled sound effects
@@ -250,14 +279,9 @@ struct ContentView: View {
 
         // Auto-dismiss after copy if enabled
         if preferences.autoDismiss {
-            // Close almost immediately for "instant" feel, but allow a tiny delay
-            // so the UI has a chance to register the click visually.
-            DispatchQueue.main.asyncAfter(deadline: .now()) {
-                if let window = NSApp.keyWindow {
-                    window.close()
-                }
-            }
+            NotificationCenter.default.post(name: .clippyFMCopyAndClosePopover, object: nil)
         }
+        #endif
     }
 
     // TODO: Improve detection for macOS Focus/Do Not Disturb state. For now this returns false.
@@ -322,33 +346,7 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Preferences window
-    private func showPreferencesWindow() {
-        // Ask the popover to close first so the preferences window can appear
-        // with focus and without the popover overlapping it.
-        NotificationCenter.default.post(name: .clippyFMShouldClosePopover, object: nil)
 
-        if let window = preferencesWindow {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-            return
-        }
-
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 480, height: 440),
-            styleMask: [.titled, .closable, .miniaturizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = "ClippyFM Preferences"
-        window.center()
-        window.contentView = NSHostingView(rootView: PreferencesView())
-        window.isReleasedWhenClosed = false
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-
-        preferencesWindow = window
-    }
 }
 
 // MARK: - Preview/Playground guard

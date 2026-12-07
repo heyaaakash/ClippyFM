@@ -117,6 +117,7 @@ final class GridThumbnailCache {
     }
 }
 
+#if !CLIPPYFM_CLI
 #Preview {
     let sampleImage = NSImage(systemSymbolName: "photo.fill", accessibilityDescription: nil)
     
@@ -129,3 +130,4 @@ final class GridThumbnailCache {
     }
     .background(Color(red: 0.97, green: 0.97, blue: 0.97))
 }
+#endif

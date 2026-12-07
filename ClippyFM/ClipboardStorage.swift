@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import CryptoKit
 
 final class ClipboardStorage {
     static let shared = ClipboardStorage()
@@ -38,6 +39,15 @@ final class ClipboardStorage {
     func add(_ item: ClipboardItem, image: NSImage?) {
         queue.async { [weak self] in
             guard let self else { return }
+
+            if let duplicateIndex = self.duplicateIndex(for: item, image: image) {
+                // Keep the original identity, pin and image file; update recency.
+                self.storedItems[duplicateIndex].date = item.date
+                self.storedItems.sort(by: Self.sortPredicate)
+                self.saveItemsToDisk()
+                self.notifyChange()
+                return
+            }
 
             var newItem = item
 
@@ -102,6 +112,50 @@ final class ClipboardStorage {
         }
     }
 
+    private func duplicateIndex(for item: ClipboardItem, image: NSImage?) -> Int? {
+        switch item.type {
+        case .text:
+            guard let text = item.text else { return nil }
+            return storedItems.firstIndex { $0.type == .text && $0.text == text }
+        case .image:
+            guard let image, let incomingData = comparableImageData(image), let directory = imagesDirectory() else { return nil }
+            return storedItems.firstIndex { existing in
+                guard existing.type == .image, let filename = existing.imageFilename,
+                      let storedImage = NSImage(contentsOf: directory.appendingPathComponent(filename)),
+                      let storedData = comparableImageData(storedImage) else { return false }
+                return storedData == incomingData
+            }
+        }
+    }
+
+    // Hash normalized pixels in strips to avoid allocating a full second image.
+    private func comparableImageData(_ image: NSImage) -> Data? {
+        guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        let width = cgImage.width, height = cgImage.height
+        guard width > 0, height > 0, width <= Int.max / (4 * 128),
+              let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        var digest = SHA256()
+        digest.update(data: "\(width)x\(height):".data(using: .utf8)!)
+        var y = 0
+        while y < height {
+            let rows = min(128, height - y)
+            guard let strip = cgImage.cropping(to: CGRect(x: 0, y: y, width: width, height: rows)) else { return nil }
+            var pixels = Data(count: width * rows * 4)
+            let rendered = pixels.withUnsafeMutableBytes { buffer -> Bool in
+                guard let context = CGContext(data: buffer.baseAddress, width: width, height: rows,
+                                              bitsPerComponent: 8, bytesPerRow: width * 4,
+                                              space: colorSpace,
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue) else { return false }
+                context.draw(strip, in: CGRect(x: 0, y: 0, width: width, height: rows))
+                return true
+            }
+            guard rendered else { return nil }
+            digest.update(data: pixels)
+            y += rows
+        }
+        return Data(digest.finalize())
+    }
+
     func undoLastDelete() {
         queue.async { [weak self] in
             guard let self, let itemToRestore = self.recentlyDeleted.popLast() else { return }
@@ -145,12 +199,17 @@ final class ClipboardStorage {
     }
 
     func imageURL(for item: ClipboardItem) -> URL? {
-        queue.sync {
+        #if CLIPPYFM_PREVIEW_TEST
+        guard let filename = item.imageFilename, let dir = ProcessInfo.processInfo.environment["CLIPPYFM_PREVIEW_FIXTURES"] else { return nil }
+        return URL(fileURLWithPath: dir, isDirectory: true).appendingPathComponent(filename)
+        #else
+        return queue.sync {
             guard let filename = storedItems.first(where: { $0.id == item.id })?.imageFilename else {
                 return nil
             }
             return imagesDirectory()?.appendingPathComponent(filename)
         }
+        #endif
     }
 
     func setPinned(_ pinned: Bool, for itemID: UUID) {
@@ -348,6 +407,14 @@ final class ClipboardStorage {
     }
 
     private func applicationSupportDirectory() -> URL? {
+        #if CLIPPYFM_SCREENSHOTS
+        return nil
+        #elseif CLIPPYFM_TESTS
+        guard let path = ProcessInfo.processInfo.environment["CLIPPYFM_TEST_DIRECTORY"] else { fatalError("Missing isolated test directory") }
+        let url = URL(fileURLWithPath: path, isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+        #else
         do {
             let url = try FileManager.default.url(
                 for: .applicationSupportDirectory,
@@ -361,6 +428,7 @@ final class ClipboardStorage {
             NSLog("ClipboardStorage directory error: %{public}@", error.localizedDescription)
             return nil
         }
+        #endif
     }
 
     private func itemsURL() -> URL? {

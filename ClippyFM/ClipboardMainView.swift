@@ -5,6 +5,8 @@ struct ClipboardMainView: View {
     @Binding var isGridView: Bool
     @State private var selectedId: UUID? = nil
     @State private var showKeyboardHints = false
+    @State private var quickCopyMonitor: Any?
+    @State private var previewItem: ClipboardItem?
     @Namespace private var selectionNamespace
     let items: [ClipboardItem]
 
@@ -48,7 +50,8 @@ struct ClipboardMainView: View {
                                 onCopy: onCopy,
                                 onTogglePin: onTogglePin,
                                 onDelete: onDelete,
-                                onExport: onExport
+                                onExport: onExport,
+                                onPreview: { previewItem = $0 }
                             )
                             .padding(.bottom, 8)
                             .padding(.top, 0)
@@ -76,6 +79,11 @@ struct ClipboardMainView: View {
             }
             .zIndex(1000)
         }
+        .sheet(item: $previewItem) { item in QuickLookSheet(item: item) }
+        .onAppear { startQuickCopyMonitor() }
+        .onDisappear { stopQuickCopyMonitor() }
+        .onChange(of: items.map(\.id)) { _, _ in startQuickCopyMonitor() }
+        .onChange(of: isGridView) { _, _ in startQuickCopyMonitor() }
         .onKeyPress { keyPress in
             if keyPress.characters == "?" {
                 withAnimation(.easeInOut(duration: 0.15)) {
@@ -84,6 +92,30 @@ struct ClipboardMainView: View {
                 return .handled
             }
             return .ignored
+        }
+    }
+
+    private func startQuickCopyMonitor() {
+        stopQuickCopyMonitor()
+        // List sections display pinned items first, regardless of input order.
+        let displayedItems = isGridView ? items : items.filter(\.pinned) + items.filter { !$0.pinned }
+        quickCopyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard let window = event.window, window == NSApp.keyWindow, NSApp.modalWindow == nil,
+                  window.sheetParent == nil,
+                  let index = QuickCopy.index(characters: event.charactersIgnoringModifiers,
+                                              modifiers: event.modifierFlags,
+                                              itemCount: displayedItems.count) else { return event }
+            let item = displayedItems[index]
+            selectedId = item.id
+            onCopy(item)
+            return nil
+        }
+    }
+
+    private func stopQuickCopyMonitor() {
+        if let monitor = quickCopyMonitor {
+            NSEvent.removeMonitor(monitor)
+            quickCopyMonitor = nil
         }
     }
 }
@@ -133,6 +165,7 @@ private struct ClipboardListContent: View {
     var onTogglePin: (ClipboardItem) -> Void
     var onDelete: (ClipboardItem) -> Void
     var onExport: (ClipboardItem) -> Void
+    var onPreview: (ClipboardItem) -> Void
 
     private var pinnedItems: [ClipboardItem] { items.filter { $0.pinned } }
     private var unpinnedItems: [ClipboardItem] { items.filter { !$0.pinned } }
@@ -154,11 +187,19 @@ private struct ClipboardListContent: View {
                                 onDelete: { onDelete(item) },
                                 onExport: { onExport(item) }
                             )
-                            .onTapGesture {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                    selectedId = (selectedId == item.id) ? nil : item.id
-                                }
-                            }
+                            .gesture(
+                                TapGesture(count: 2).exclusively(before: TapGesture(count: 1))
+                                    .onEnded { result in
+                                        switch result {
+                                        case .first: onPreview(item)
+                                        case .second:
+                                            NSApp.keyWindow?.makeFirstResponder(nil)
+                                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                                selectedId = (selectedId == item.id) ? nil : item.id
+                                            }
+                                        }
+                                    }
+                            )
                         }
                     }
                     .padding(.horizontal, 16)
@@ -178,11 +219,19 @@ private struct ClipboardListContent: View {
                                 onDelete: { onDelete(item) },
                                 onExport: { onExport(item) }
                             )
-                            .onTapGesture {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                                    selectedId = (selectedId == item.id) ? nil : item.id
-                                }
-                            }
+                            .gesture(
+                                TapGesture(count: 2).exclusively(before: TapGesture(count: 1))
+                                    .onEnded { result in
+                                        switch result {
+                                        case .first: onPreview(item)
+                                        case .second:
+                                            NSApp.keyWindow?.makeFirstResponder(nil)
+                                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                                selectedId = (selectedId == item.id) ? nil : item.id
+                                            }
+                                        }
+                                    }
+                            )
                         }
                     }
                     .padding(.horizontal, 16)
@@ -207,6 +256,7 @@ struct SectionHeader: View {
     }
 }
 
+#if !CLIPPYFM_CLI
 #Preview {
     ClipboardMainView(items: [
         ClipboardItem(type: .text, text: "Sample text", imageFilename: nil, displayName: nil, originalImagePath: nil, date: Date(), pinned: false),
@@ -216,3 +266,4 @@ struct SectionHeader: View {
     .frame(width: 540, height: 420)
     .padding()
 }
+#endif

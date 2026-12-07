@@ -1,49 +1,28 @@
-# Release & Update Guide
+# Releasing ClippyFM
 
-This document explains how to build, sign, notarize, and publish ClippyFM releases — and how the in-app "Check for Updates" flow should work depending on distribution.
+Builds, checks, and release preparation run locally. There are no GitHub Actions workflows. The CLI packages are ad-hoc signed and not notarized. They need Swift and a compatible macOS SDK from Apple’s Command Line Tools.
 
-1) Choose distribution method
-- Mac App Store: submit builds through App Store Connect. The App Store handles update delivery. Do NOT bundle a third-party updater (Sparkle) in App Store builds.
-- Direct distribution (website/GitHub Releases): use Sparkle or a similar updater to provide in-app update checks and painless installs.
+## Prepare
 
-2) Build, sign, and notarize (direct distribution)
-- Build a Release configuration in Xcode.
-- Sign the app with your Apple Developer ID (Developer ID Application certificate).
-- Create a notarization package and submit to Apple for notarization. After notarization completes, staple the ticket to the app.
+1. Update `VERSION`, `BUILD_NUMBER`, `CHANGELOG.md`, and [release notes](RELEASE_NOTES.md).
+2. Run `./scripts/verify.sh` for repository checks. Run `./scripts/prepare-release.sh` to build and package both architectures. It stages DMGs, checksums, release notes, and build information in `PrivateAssets/<version>/release/`.
+3. Test the built apps on both architectures and supported macOS versions. Cross-compiling and checking a signature do not establish runtime compatibility. Test installation, clipboard capture, accessibility, login, upgrades, and removal with disposable data.
+4. Commit the reviewed source and rerun preparation from the clean commit. Confirm that `BUILD_INFO.txt` identifies the commit and says `source_state=clean`. Review the actual DMGs and checksums.
 
-3) Publish releases
-- Option A — GitHub Releases:
-  - Create a release with the new version tag (vX.Y.Z) and upload the signed, notarized .zip of the .app bundle.
-  - If using Sparkle, update the appcast/feed (or Sparkle's GitHub Release integration) so the feed points to the new release and includes the signature/hash.
+Individual builds are stored in `PrivateAssets/<version>/apps/<architecture>/`; working DMGs are in `PrivateAssets/<version>/packages/`. The build prefers the macOS 26.5 SDK when installed, as the macOS 27 Command Line Tools SDK lacks SwiftUI macro plugins on the current development machine. Set `SDKROOT` to choose a compatible SDK. Set `CLIPPYFM_ARCH=arm64` or `x86_64` when running `./scripts/package.sh` for a single architecture. `CLIPPYFM_OUTPUT_ROOT` changes the output directory. Generated output is excluded from Git.
 
-- Option B — Self-hosted server:
-  - Upload the signed, notarized .zip to a secure HTTPS server.
-  - Update the Sparkle feed (an XML/JSON file) with the new version, release notes, and the download URL and signature.
+## Draft a release
 
-4) Sparkle integration (recommended for direct distribution)
-- Use Sparkle (https://sparkle-project.org/). It handles secure update checking, downloading, verification, and installing.
-- Configure the update feed URL in your app’s Sparkle settings.
-- Use EdDSA/RSA or Sparkle's signing options to sign releases so the app can verify authenticity before installing.
+After review, create and push a tag pointing to the clean commit:
 
-5) "Check for Updates" (in-app behavior)
-- Manual check: Button should contact the configured update feed, compare versions, and show release notes if an update exists.
-- Background check: App can periodically check (daily/weekly) and notify the user when an update is available.
-- Security: Ensure the updater uses HTTPS and verifies cryptographic signatures. Do not send clipboard data during update checks.
+```sh
+git tag -a "v$(cat VERSION)" -m "ClippyFM $(cat VERSION)"
+git push origin "v$(cat VERSION)"
+./scripts/draft-release.sh
+```
 
-6) Rollout & emergency
-- Staged rollout: if supported by hosting, roll out to a subset of users first.
-- Emergency rollback: remove or replace the feed entry and publish a fixed version.
+The draft script checks the local and remote tag, build provenance, notes, and checksums before uploading both DMGs to `heyaaakash/ClippyFM`. It creates a draft, not a public release. Download and test the draft assets before publishing. GitHub CLI authentication is required for the upload.
 
-7) Testing
-- Test update flow on a clean macOS user account where ClippyFM has not been installed previously.
-- Verify preferences and data persist across updates.
-- Test failure cases: network loss, tampered download (should be rejected), and interrupted downloads.
+Ad-hoc signing does not identify the developer, and Gatekeeper may block the package. Developer ID signing, notarization, and stapling require a separate distribution workflow and have not been configured here. Never describe a package as notarized without verifying it.
 
-8) Release checklist (short)
-- [ ] Bump version in Xcode
-- [ ] Build Release and sign with Developer ID
-- [ ] Notarize and staple
-- [ ] Upload signed artifact to GitHub Releases / server
-- [ ] Update update feed (if using Sparkle)
-- [ ] Verify updates from a test machine
-- [ ] Announce release (release notes)
+The historical DMG in `ClippyFM-App` has not been validated against this source. Inspect and test it before making it available as a release asset. The old repository's initial release has no attached assets.

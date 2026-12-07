@@ -156,6 +156,7 @@ struct ToastContainer: View {
     }
 }
 
+#if !CLIPPYFM_CLI
 #Preview {
     ZStack {
         Color.gray.opacity(0.1)
@@ -172,3 +173,4 @@ struct ToastContainer: View {
         .padding(.vertical, 20)
     }
 }
+#endif

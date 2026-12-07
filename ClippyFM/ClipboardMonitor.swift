@@ -17,7 +17,11 @@ final class ClipboardMonitor: ObservableObject {
     @Published var lastSeen: Date = Date()
     
     private var timer: Timer?
+    #if CLIPPYFM_SCREENSHOTS
+    private var lastChangeCount: Int = 0
+    #else
     private var lastChangeCount: Int = NSPasteboard.general.changeCount
+    #endif
     
     private init() {}
     

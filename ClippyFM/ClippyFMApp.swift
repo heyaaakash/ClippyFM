@@ -8,7 +8,9 @@
 import AppKit
 import SwiftUI
 
+#if !CLIPPYFM_SCREENSHOTS
 @main
+#endif
 struct ClippyFMApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
@@ -58,9 +60,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         globalHotKey?.registerHotKey()
         // Re-register global hotkey if user updates hotkey in preferences
         Preferences.shared.$hotkeyKeyCode
-            .combineLatest(Preferences.shared.$hotkeyModifiers)
-            .sink { [weak self] _, _ in
-                self?.globalHotKey?.registerHotKey()
+            .combineLatest(Preferences.shared.$hotkeyModifiers, PanelNavigation.shared.$isRecordingShortcut)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _, _, _ in
+                guard let self else { return }
+                if PanelNavigation.shared.isRecordingShortcut {
+                    self.globalHotKey?.unregisterHotKey()
+                } else {
+                    self.globalHotKey?.registerHotKey()
+                }
             }
             .store(in: &cancellables)
     }

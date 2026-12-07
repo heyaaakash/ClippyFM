@@ -103,6 +103,7 @@ struct GridView: View {
         }
         .background(Color.clear)
         .onAppear { startKeyMonitor() }
+        .onChange(of: items.map(\.id)) { _, _ in startKeyMonitor() }
         .onDisappear { stopKeyMonitor() }
         .sheet(item: $quickLookItem, content: { item in QuickLookSheet(item: item) })
         .animation(.spring(response: 0.28, dampingFraction: 0.8), value: selection)
@@ -110,6 +111,7 @@ struct GridView: View {
 
     // MARK: - Selection / Click handling
     private func handleClick(on item: ClipboardItem) {
+        NSApp.keyWindow?.makeFirstResponder(nil)
         let flags = NSEvent.modifierFlags
         if flags.contains(.command) {
             // toggle selection
@@ -134,17 +136,12 @@ struct GridView: View {
     private func startKeyMonitor() {
         stopKeyMonitor()
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            // Number keys (1-9) for quick copy - always available
-            if let chars = event.characters, chars.count == 1, let number = Int(chars), (1...9).contains(number) {
-                let index = number - 1
-                if index < items.count {
-                    let item = items[index]
-                    onCopy(item)
-                    focusedId = item.id
-                }
-                return nil
-            }
-            
+            // Let text fields and standard keyboard shortcuts receive their keys.
+            guard let window = event.window, window == NSApp.keyWindow,
+                  NSApp.modalWindow == nil, window.sheetParent == nil,
+                  !(window.firstResponder is NSTextView),
+                  event.modifierFlags.intersection([.command, .option, .control, .shift, .function]).isEmpty else { return event }
+
             // 'P' or 'p' for pin toggle - always available
             if let chars = event.characters, chars.lowercased() == "p" {
                 if let focused = focusedId, let item = items.first(where: { $0.id == focused }) {
@@ -245,16 +242,23 @@ private struct GridTile: View {
             onPin: onPin,
             onDelete: onDelete
         )
-        .onTapGesture {
-            // If user is holding modifier keys, treat as selection toggle/activation; otherwise perform copy to match list behavior
-            let flags = NSEvent.modifierFlags
-            if flags.contains(.command) || flags.contains(.shift) {
-                onActivate()
-            } else {
-                onCopy()
-            }
-        }
-        .onTapGesture(count: 2) { onQuickLook() }
+        .gesture(
+            TapGesture(count: 2).exclusively(before: TapGesture(count: 1))
+                .onEnded { result in
+                    switch result {
+                    case .first:
+                        onQuickLook()
+                    case .second:
+                        let flags = NSEvent.modifierFlags
+                        if flags.contains(.command) || flags.contains(.shift) {
+                            onActivate()
+                        } else {
+                            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+                            onCopy()
+                        }
+                    }
+                }
+        )
         .onHover { _ in /* hover handled inside tile view */ }
     }
 }
@@ -265,35 +269,44 @@ struct QuickLookSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(spacing: 12) {
-            // Top bar with a close button so the user can dismiss the modal.
+        VStack(alignment: .leading, spacing: 0) {
             HStack {
+                Text(item.type == .image ? "Image preview" : "Text preview")
+                    .font(.headline)
                 Spacer()
-                Button(action: { dismiss() }) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 13, weight: .semibold))
-                        .frame(width: 30, height: 30)
-                }
-                .buttonStyle(.plain)
-                .help("Close")
-                .accessibilityLabel("Close preview")
+                Button("Done") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
             }
-
-            if item.type == .image, let url = ClipboardStorage.shared.imageURL(for: item), let nsImage = NSImage(contentsOf: url) {
-                Image(nsImage: nsImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: 800, maxHeight: 600)
-            } else {
+            .padding(16)
+            Divider()
+            if item.type == .image {
+                if let url = ClipboardStorage.shared.imageURL(for: item), let image = NSImage(contentsOf: url) {
+                    ScrollView([.horizontal, .vertical]) {
+                        Image(nsImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: .infinity, maxHeight: 480)
+                            .padding(16)
+                    }
+                } else {
+                    Text("Image unavailable")
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            } else if let text = item.text, !text.isEmpty {
                 ScrollView {
-                    Text(item.text ?? "(no preview)")
-                        .padding()
+                    Text(text)
+                        .font(.system(.body, design: .monospaced))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(16)
                 }
-                .frame(minWidth: 400, minHeight: 300)
+            } else {
+                Text("No text to preview")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-
-            Spacer()
         }
-        .padding()
+        .frame(width: 360, height: 500)
     }
 }

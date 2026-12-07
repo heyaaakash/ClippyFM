@@ -12,7 +12,7 @@ struct ClipboardItem: Identifiable, Codable {
     var text: String?
     var imageFilename: String?
     var displayName: String? // new property for actual or fallback file name
-    let date: Date
+    var date: Date
     var pinned: Bool
     // Deprecated: originalImageName, originalImagePath
     var originalImageName: String? { displayName } // for backward compatibility

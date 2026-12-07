@@ -7,7 +7,13 @@ import ServiceManagement
 class Preferences: ObservableObject {
     static let shared = Preferences()
     
+    #if CLIPPYFM_SCREENSHOTS
+    private let defaults = UserDefaults(suiteName: "ClippyFM.ScreenshotFixtures")!
+    #elseif CLIPPYFM_TESTS
+    private let defaults = UserDefaults(suiteName: "ClippyFM.IsolatedChecks")!
+    #else
     private let defaults = UserDefaults.standard
+    #endif
     private var cancellables = Set<AnyCancellable>()
     
     // Keys
@@ -48,9 +54,7 @@ class Preferences: ObservableObject {
         }
         
         // Add key
-        if let keyChar = keyCodeToString(hotkeyKeyCode) {
-            result += keyChar
-        }
+        result += keyCodeToString(hotkeyKeyCode) ?? "Key \(hotkeyKeyCode)"
         
         return result.isEmpty ? "Not Set" : result
     }
@@ -91,11 +95,10 @@ class Preferences: ObservableObject {
     
     private init() {
         // Load saved values or use defaults
-        let loadedHotkeyKeyCode = UInt32(defaults.integer(forKey: Keys.hotkey))
-        let finalHotkeyKeyCode = loadedHotkeyKeyCode == 0 ? UInt32(kVK_ANSI_V) : loadedHotkeyKeyCode
-        
-        let loadedHotkeyModifiers = UInt32(defaults.integer(forKey: Keys.hotkeyModifiers))
-        let finalHotkeyModifiers = loadedHotkeyModifiers == 0 ? UInt32(cmdKey | shiftKey) : loadedHotkeyModifiers
+        let finalHotkeyKeyCode = defaults.object(forKey: Keys.hotkey) == nil
+            ? UInt32(kVK_ANSI_V) : UInt32(defaults.integer(forKey: Keys.hotkey))
+        let finalHotkeyModifiers = defaults.object(forKey: Keys.hotkeyModifiers) == nil
+            ? UInt32(cmdKey | shiftKey) : UInt32(defaults.integer(forKey: Keys.hotkeyModifiers))
         
         let loadedAutoPaste = defaults.bool(forKey: Keys.autoPaste)
     let loadedEnableSound = defaults.object(forKey: Keys.enableSoundEffect) == nil ? true : defaults.bool(forKey: Keys.enableSoundEffect)

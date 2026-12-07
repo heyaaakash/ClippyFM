@@ -1,22 +1,9 @@
 # Contributing to ClippyFM
 
-Thank you for your interest in contributing! Here are some guidelines to help you get started:
+Issues and pull requests are welcome. For a bug report, include the app version, macOS version, Mac architecture, steps to reproduce, and what you expected. Remove clipboard contents and other private data from screenshots and logs.
 
-## How to Contribute
-- Fork the repository and clone your fork.
-- Create a new branch for your feature or bugfix.
-- Make your changes, following the project's coding style.
-- Add or update documentation in the `docs/` folder as needed.
-- Commit your changes and push your branch.
-- Open a pull request describing your changes.
+For a substantial change, open an issue first. Fork the repository, create a branch, and describe the change and the checks you ran in your pull request. Update documentation when behavior changes.
 
-## Code Style
-- Use clear, descriptive commit messages.
-- Write documentation for new features.
-- Test your changes before submitting.
+Run `./scripts/verify.sh` before submitting. Build and exercise affected behavior locally; repository checks do not test the app. GitHub Actions is not used. See [release instructions](docs/RELEASE.md) for local packaging.
 
-## Issues
-- Please use GitHub Issues to report bugs or request features.
-
-## Contact
-For questions, open an issue or contact the maintainers directly.
+Do not commit clipboard data, signing credentials, generated builds, or Xcode user state. Report security issues through the route in [SECURITY.md](SECURITY.md).

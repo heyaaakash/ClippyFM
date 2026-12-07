@@ -4,9 +4,11 @@ import SwiftUI
 final class MenuBarController: NSObject, NSPopoverDelegate {
     private let statusItem: NSStatusItem
     private let popover: NSPopover
-    private var preferencesWindow: NSWindow?
     private var localEventMonitor: Any?
     private var globalEventMonitor: Any?
+    private var previousApplication: NSRunningApplication?
+    private var lastExternalApplication: NSRunningApplication?
+    private var activationObserver: NSObjectProtocol?
     // When true, the next request to show the popover will be suppressed. Used to avoid
     // an immediate re-open when a click both closes the popover (via a monitor) and
     // also triggers the status item action.
@@ -17,6 +19,14 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         popover = NSPopover()
         super.init()
 
+        lastExternalApplication = externalFrontmostApplication()
+        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                  app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
+            self?.lastExternalApplication = app
+        }
         configureStatusItem()
         configurePopover()
 
@@ -24,12 +34,42 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     NotificationCenter.default.addObserver(self, selector: #selector(handleCloseRequest), name: .clippyFMShouldClosePopover, object: nil)
     // Listen for requests to show preferences (from app menu/commands)
     NotificationCenter.default.addObserver(self, selector: #selector(showPreferences), name: .clippyFMShouldShowPreferences, object: nil)
+    NotificationCenter.default.addObserver(self, selector: #selector(handleCopyAndClose), name: .clippyFMCopyAndClosePopover, object: nil)
     }
 
     @objc private func handleCloseRequest() {
         if popover.isShown {
             closePopoverWithFade()
         }
+    }
+
+    private func externalFrontmostApplication() -> NSRunningApplication? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return nil }
+        return app
+    }
+
+    private func rememberPreviousApplication() {
+        previousApplication = externalFrontmostApplication() ?? lastExternalApplication
+    }
+
+    @objc private func handleCopyAndClose() {
+        guard popover.isShown else { return }
+        let previous = previousApplication
+        let shouldRestore = FocusReturn.shouldRestore(
+            frontmostPID: NSWorkspace.shared.frontmostApplication?.processIdentifier,
+            ownPID: ProcessInfo.processInfo.processIdentifier,
+            previousPID: previous?.processIdentifier,
+            previousTerminated: previous?.isTerminated ?? true
+        )
+        // Close synchronously, then restore only if ClippyFM still owned focus at selection.
+        popover.performClose(nil)
+        if shouldRestore { _ = previous?.activate(options: []) }
+    }
+
+    deinit {
+        if let activationObserver { NSWorkspace.shared.notificationCenter.removeObserver(activationObserver) }
+        NotificationCenter.default.removeObserver(self)
     }
 
     private func configureStatusItem() {
@@ -103,6 +143,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
             }
 
             if let button = statusItem.button {
+                rememberPreviousApplication()
                 showPopoverWithFade(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
             }
             return
@@ -127,6 +168,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         } else {
             // Activate the app to ensure the popover can take focus and receive input
             // This is especially important when triggered via global hotkey
+            rememberPreviousApplication()
             NSApp.activate(ignoringOtherApps: true)
             showPopoverWithFade(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
         }
@@ -151,34 +193,14 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
     
     @objc
     private func showPreferences() {
-        // If the popover is shown, close it before opening preferences so the
-        // preferences window receives focus and there isn't an overlapping UI.
-        if popover.isShown {
-            closePopoverWithFade()
-        }
-
-        if let window = preferencesWindow {
-            window.makeKeyAndOrderFront(nil)
+        PanelNavigation.shared.showingSettings = true
+        if !popover.isShown, let button = statusItem.button {
+            rememberPreviousApplication()
             NSApp.activate(ignoringOtherApps: true)
-            return
+            showPopoverWithFade(relativeTo: button.bounds, of: button, preferredEdge: .maxY)
         }
-
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 700, height: 520),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = "ClippyFM Preferences"
-        window.center()
-        window.contentView = NSHostingView(rootView: PreferencesView())
-        window.isReleasedWhenClosed = false
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-
-        preferencesWindow = window
     }
-    
+
     @objc
     private func quitApp() {
         NSApp.terminate(nil)

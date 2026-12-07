@@ -78,7 +78,7 @@ struct EmptyStateView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Use shortcuts to copy faster")
                                 .font(.callout.weight(.semibold))
-                            Text("Press 1–9 or ↵ to paste instantly")
+                            Text("Press ⌘1–⌘9 to copy an item")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }

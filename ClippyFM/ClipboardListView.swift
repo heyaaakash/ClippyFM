@@ -71,7 +71,7 @@ struct ClipboardListView: View {
             // Handle character input from keyPress.characters
             if let char = keyPress.characters.first {
                 // Handle number keys (1-9) for quick copy
-                if let number = Int(String(char)), (1...9).contains(number) {
+                if keyPress.modifiers == .command, let number = Int(String(char)), (1...9).contains(number) {
                     let index = number - 1 // 1 maps to index 0, 2 to index 1, etc.
                     if index < items.count {
                         let item = items[index]
@@ -117,6 +117,7 @@ struct ClipboardListView: View {
 
 // MARK: - Preview
 
+#if !CLIPPYFM_CLI
 #Preview {
     VStack {
         let items = [
@@ -130,3 +131,4 @@ struct ClipboardListView: View {
             .padding()
     }
 }
+#endif

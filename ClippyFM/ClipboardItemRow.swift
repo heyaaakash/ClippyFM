@@ -93,6 +93,7 @@ private let relativeDateFormatter: RelativeDateTimeFormatter = {
 
 // MARK: - Preview
 
+#if !CLIPPYFM_CLI
 #Preview {
     struct ClipboardItemRowPreview: View {
         @State var selectedId: UUID?
@@ -124,3 +125,4 @@ private let relativeDateFormatter: RelativeDateTimeFormatter = {
     
     return ClipboardItemRowPreview()
 }
+#endif

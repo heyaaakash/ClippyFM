@@ -83,10 +83,6 @@ struct ClipboardTileView: View {
         .contextMenu {
             ActionMenuContent(item: item, onCopy: onCopy, onTogglePin: onPin, onDelete: onDelete, usesMenuRole: false)
         }
-        .onTapGesture {
-            triggerHaptic()
-            onCopy()
-        }
         .onAppear {
             loadThumbnail(size: CGSize(width: 200, height: 140))
         }
